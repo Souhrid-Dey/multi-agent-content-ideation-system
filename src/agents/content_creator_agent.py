@@ -203,11 +203,11 @@ class ContentCreatorAgent(BaseAgent):
             chosen_idea=linkedin_post.idea_title,
         )
         self.logger.info("Content drafts saved")
-        return {}
+        return {"error": None}
 
     async def run(self, idea: ScoredIdea | None = None, **kwargs) -> tuple[LinkedInPost, ReelScript]:
         """Execute Agent 2 to generate LinkedIn post + Instagram Reel script."""
         self.update_pipeline_state(stage="CREATING_CONTENT")
-        initial: ContentState = {"idea": idea} if idea is not None else {}
+        initial: ContentState = {"idea": idea} if idea is not None else {"error": None}
         final_state = await self.graph.ainvoke(initial)
         return final_state["linkedin_post"], final_state["reel_script"]

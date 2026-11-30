@@ -172,5 +172,5 @@ class ResearchAgent(BaseAgent):
     async def run(self, **kwargs) -> WeeklyBrief:
         """Execute the full Agent 1 research pipeline."""
         self.update_pipeline_state(stage="RESEARCHING")
-        final_state = await self.graph.ainvoke({})
+        final_state = await self.graph.ainvoke({"error": None})
         return final_state["brief"]

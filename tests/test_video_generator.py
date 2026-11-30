@@ -36,23 +36,17 @@ async def test_video_generation_pipeline(tmp_path, sample_scored_idea):
     """TC-09 & TC-10: Generates audio clips and composes a valid 1080x1920 MP4 + SRT."""
     script = ReelScript(
         title="Test AI Reel",
-        total_duration_seconds=6,
+        total_duration_seconds=8,
         hook_text="AI BREAKTHROUGH",
         scenes=[
             Scene(
-                scene_number=1,
+                scene_number=i,
                 duration_seconds=3,
-                narration="First scene narration.",
+                narration=f"Scene {i} narration.",
                 visual_description="Gradient",
-                text_overlay="SCENE ONE",
-            ),
-            Scene(
-                scene_number=2,
-                duration_seconds=3,
-                narration="Second scene narration.",
-                visual_description="Gradient",
-                text_overlay="SCENE TWO",
-            ),
+                text_overlay=f"SCENE {i}",
+            )
+            for i in range(1, 5)
         ],
         cta="Follow for more!",
         idea_title=sample_scored_idea.title,
