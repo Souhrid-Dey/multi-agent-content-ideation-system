@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "multi-agent-content-ideation-system"
+version = "0.1.0"
+description = "Build 2036: Autonomous multi-agent pipeline for weekly AI/data science content research, creation, and video generation"
+readme = "README.md"
+license = {file = "LICENSE"}
+requires-python = ">=3.11"
+authors = [
+  {name = "Souhrid Dey", email = "dsouhrid@gmail.com"},
+]
+keywords = ["ai", "agents", "langgraph", "content-creation", "automation", "gemini"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.scripts]
+content-ideation = "src.main:main"
+
+[project.urls]
+Homepage = "https://github.com/Souhrid-Dey/multi-agent-content-ideation-system"
+Repository = "https://github.com/Souhrid-Dey/multi-agent-content-ideation-system"
+Issues = "https://github.com/Souhrid-Dey/multi-agent-content-ideation-system/issues"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+
+[tool.ruff]
+line-length = 100
+select = ["E", "F", "W", "I", "N", "UP"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]

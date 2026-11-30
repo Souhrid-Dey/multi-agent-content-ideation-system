@@ -1,0 +1,22 @@
+version: "3.9"
+
+services:
+  content-ideation:
+    build: .
+    container_name: content-ideation-system
+    restart: unless-stopped
+    env_file:
+      - .env  # Never committed — user provides this
+    volumes:
+      - ./state:/app/state          # Persist pipeline state
+      - ./logs:/app/logs            # Persist logs
+      - ./memory:/app/memory        # Persist user memory
+      - ./assets:/app/assets:ro     # Read-only assets
+    environment:
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    # No ports exposed — Telegram bot polls outbound (no inbound needed)
+    security_opt:
+      - no-new-privileges:true
+    read_only: false
+    tmpfs:
+      - /tmp:size=512m
