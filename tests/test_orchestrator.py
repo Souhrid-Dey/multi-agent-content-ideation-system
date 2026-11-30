@@ -172,3 +172,19 @@ def test_redact_text_scrubs_secrets():
     assert "AIzaSy" not in scrubbed
     assert "tvly-dev" not in scrubbed
     assert "[REDACTED]" in scrubbed
+
+
+@pytest.mark.security
+def test_setup_logging_and_redaction(capsys):
+    """Verify structlog processor signature works end-to-end when setup_logging() is called."""
+    from src.utils.logger import get_logger, setup_logging
+
+    setup_logging("INFO")
+    log = get_logger("test")
+    log.info(
+        "checking token",
+        url="https://api.telegram.org/bot123456789:ABCdefGHIjklMNOpqrSTUvwxYZ12345/getMe",
+    )
+    captured = capsys.readouterr().out
+    assert "ABCdef" not in captured
+    assert "[REDACTED]" in captured
