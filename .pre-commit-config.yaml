@@ -1,0 +1,22 @@
+repos:
+  # Detect accidentally committed secrets
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.4.0
+    hooks:
+      - id: detect-secrets
+        args: ['--baseline', '.secrets.baseline']
+        exclude: '(\.env\.example|docs/.*\.md|README\.md)'
+
+  # Standard Python hygiene
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.5.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: ['--maxkb=5000']  # Block files > 5MB (videos/audio)
+      - id: no-commit-to-branch
+        args: ['--branch', 'main']  # Force PRs into main

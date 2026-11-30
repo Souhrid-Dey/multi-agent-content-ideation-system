@@ -1,0 +1,118 @@
+# ============================================================
+# SECURITY — Never commit secrets or personal data
+# ============================================================
+.env
+*.pem
+*.key
+*.json.key
+service_account*.json
+credentials*.json
+
+# ============================================================
+# Runtime State — Contains user data and API responses
+# ============================================================
+state/weeks/
+state/cache/
+state/current_week.json
+state/tavily_usage.json
+
+# ============================================================
+# Generated Media — Large binary files
+# ============================================================
+*.mp4
+*.mp3
+*.wav
+# Exception: bundled royalty-free assets are allowed
+!assets/music/*.mp3
+
+# ============================================================
+# Logs — May contain API responses with personal data
+# ============================================================
+logs/*.jsonl
+logs/agent_runs*
+
+# ============================================================
+# Implementation Plans — Internal planning docs
+# ============================================================
+memory/Implementation_Plan*.md
+
+# ============================================================
+# Python
+# ============================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+parts/
+var/
+sdist/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+.installed.cfg
+*.egg-link
+.Python
+env/
+venv/
+ENV/
+.venv/
+pip-log.txt
+pip-delete-this-directory.txt
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+htmlcov/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+
+# ============================================================
+# Jupyter / IPython
+# ============================================================
+.ipynb_checkpoints
+profile_default/
+ipython_config.py
+
+# ============================================================
+# IDEs & Editors
+# ============================================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+
+# ============================================================
+# OS Files
+# ============================================================
+.DS_Store
+Thumbs.db
+desktop.ini
+*.lnk
+
+# ============================================================
+# Docker
+# ============================================================
+.dockerignore
+docker-compose.override.yml
+
+# ============================================================
+# detect-secrets baseline (can be committed but add after init)
+# ============================================================
+# .secrets.baseline  ← commit this once generated
