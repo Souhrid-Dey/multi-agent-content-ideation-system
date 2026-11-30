@@ -11,12 +11,14 @@
 [![Gemini](https://img.shields.io/badge/Reasoning-Gemini%20Flash-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://aistudio.google.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=for-the-badge)](LICENSE)
 [![Tests](https://img.shields.io/badge/Tests-14%20Passing-22C55E?style=for-the-badge)](docs/TEST_CASES.md)
+[![YouTube Demo](https://img.shields.io/badge/Demo%20Video-YouTube%20(Link%20Pending)-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://github.com/Souhrid-Dey/multi-agent-content-ideation-system#demo-video)
+[![Presentation](https://img.shields.io/badge/Slides-Presentation%20Deck-D24726?style=for-the-badge&logo=microsoftpowerpoint&logoColor=white)](docs/slides.pptx)
 
 <h3>Autonomous Multi-Agent Intelligence: From Weekly Web Research to Ready-to-Publish Content &amp; Video in 2 Taps</h3>
 
 *Built for **Build 2036** — turning 8 hours of fragmented weekly AI research, noise filtering, copywriting, and vertical video production into a self-hosted, \$0/month multi-agent product.*
 
-[The Challenge](#-the-challenge--why-we-built-this) · [Architecture &amp; Flow](#-how-it-works-architecture--flow) · [Product UX](#-human-in-the-loop-ux-telegram-wireframe) · [Tech &amp; Cost](#-tech-stack--0month-economics) · [Benchmarks](#-verified-benchmarks--security) · [Deploy Your Own](#-use-it-as-a-product-quick-start)
+[The Challenge](#-the-challenge--why-we-built-this) · [Infographic](#-visual-overview) · [Architecture &amp; Mind Map](#-how-it-works-architecture--flow) · [Product UX](#-human-in-the-loop-ux-telegram-wireframe) · [Tech &amp; Cost](#-tech-stack--0month-economics) · [Slides](docs/slides.pptx) · [Quick Start](#-use-it-as-a-product-quick-start)
 
 </div>
 
@@ -44,6 +46,16 @@ Turning that weekly firehose into clear, accurate, multi-platform communication 
 > **Core USP:** *"From 8 hours of weekly AI research & video editing to 2 taps on Telegram — self-hosted, secure, and \$0/month."*
 
 Because every layer (search queries, exclusion rules, scoring weights, LLM model chain, TTS voice, and style rules) is decoupled into configuration files, the system stays effective **indefinitely** as models and platforms evolve.
+
+---
+
+## 🖼️ Visual Overview
+
+<div align="center">
+  <img src="assets/Infographic.png" alt="Autonomous Multi-Agent Content System Infographic" width="100%" />
+</div>
+
+> **📊 Presentation &amp; Demo:** Download the full **[Build 2036 Presentation Deck (`docs/slides.pptx`)](docs/slides.pptx)** · **🎥 YouTube Demo Video:** *Placeholder — add your unlisted/public YouTube URL here once uploaded (`https://youtu.be/...`)*
 
 ---
 
@@ -121,6 +133,12 @@ stateDiagram-v2
     VIDEO_READY --> COMPLETE: Google Drive sync + final notification
     COMPLETE --> [*]
 ```
+
+### Complete System Mind Map
+
+<div align="center">
+  <img src="assets/AI%20Researcher%20Mind%20Map.png" alt="AI Researcher & Multi-Agent System Mind Map" width="100%" />
+</div>
 
 ---
 
@@ -290,6 +308,7 @@ docker-compose up -d
 | [GOOGLE_DRIVE_SETUP.md](docs/GOOGLE_DRIVE_SETUP.md) | OAuth 2.0 Desktop Drive setup |
 | [TEST_CASES.md](docs/TEST_CASES.md) | All 14 test cases & coverage matrix |
 | [HACKATHON_SUBMISSION.md](docs/HACKATHON_SUBMISSION.md) | Build 2036 submission reference |
+| [slides.pptx](docs/slides.pptx) | Build 2036 presentation deck |
 
 ---
 
