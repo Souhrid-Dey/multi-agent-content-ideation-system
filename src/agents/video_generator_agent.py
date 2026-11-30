@@ -44,7 +44,7 @@ class VideoGeneratorAgent(BaseAgent):
         tts_tool: TTSTool | None = None,
         composer: VideoComposer | None = None,
         api_key: str | None = None,
-        model_name: str = "gemini-2.0-flash",
+        model_name: str | None = None,
     ):
         super().__init__(name="video_generator")
         self.tts_tool = tts_tool or TTSTool()
@@ -56,7 +56,7 @@ class VideoGeneratorAgent(BaseAgent):
             )
         )
         self.api_key = api_key or settings.gemini_api_key
-        self.model_name = model_name
+        self.model_name = model_name or settings.gemini_model
         self.graph = self._build_graph()
 
     def _build_graph(self):
