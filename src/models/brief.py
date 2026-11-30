@@ -1,8 +1,11 @@
 """Pydantic models for the weekly research brief."""
 
 from __future__ import annotations
+
 from datetime import datetime
+
 from pydantic import BaseModel, Field
+
 from src.models.idea import ScoredIdea
 
 

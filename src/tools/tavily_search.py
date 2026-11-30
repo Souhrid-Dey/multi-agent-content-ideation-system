@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -50,7 +50,7 @@ class TavilySearchTool:
         return {}
 
     def _get_current_month_key(self) -> str:
-        return datetime.now(tz=timezone.utc).strftime("%Y-%m")
+        return datetime.now(tz=UTC).strftime("%Y-%m")
 
     def _load_usage(self) -> dict[str, int]:
         if self.usage_file.exists():
@@ -101,7 +101,7 @@ class TavilySearchTool:
         try:
             payload = json.loads(path.read_text(encoding="utf-8"))
             cached_at = datetime.fromisoformat(payload["cached_at"])
-            if datetime.now(tz=timezone.utc) - cached_at < timedelta(hours=max_age_hours):
+            if datetime.now(tz=UTC) - cached_at < timedelta(hours=max_age_hours):
                 logger.info("Tavily cache hit", query=query[:60])
                 return payload["results"]
         except (KeyError, ValueError, json.JSONDecodeError):
@@ -112,7 +112,7 @@ class TavilySearchTool:
         path = self._cache_path(query)
         payload = {
             "query": query,
-            "cached_at": datetime.now(tz=timezone.utc).isoformat(),
+            "cached_at": datetime.now(tz=UTC).isoformat(),
             "results": results,
         }
         path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")

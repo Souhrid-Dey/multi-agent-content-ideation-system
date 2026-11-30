@@ -1,9 +1,10 @@
 """Pydantic models for search results and scored ideas."""
 
 from __future__ import annotations
+
 from datetime import datetime
-from typing import Optional
-from pydantic import BaseModel, HttpUrl, Field
+
+from pydantic import BaseModel, Field
 
 
 class RawResult(BaseModel):
@@ -12,8 +13,8 @@ class RawResult(BaseModel):
     summary: str
     source_name: str               # e.g. "Tavily", "ArXiv", "Reddit"
     url: str
-    published_date: Optional[datetime] = None
-    raw_score: Optional[float] = None  # Source-native engagement signal
+    published_date: datetime | None = None
+    raw_score: float | None = None  # Source-native engagement signal
 
 
 class ScoredIdea(BaseModel):

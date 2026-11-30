@@ -10,10 +10,10 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Any
 
-from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception_type
+from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
 
-from src.utils.logger import get_logger
 from src.utils.date_utils import get_week_folder_name
+from src.utils.logger import get_logger
 
 
 class BaseAgent(ABC):

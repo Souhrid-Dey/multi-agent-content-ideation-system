@@ -20,7 +20,7 @@ from config.settings import settings
 from src.models.brief import WeeklyBrief
 from src.models.content import LinkedInPost, ReelScript
 from src.models.video import VideoOutput
-from src.utils.logger import get_logger
+from src.utils.logger import get_logger, redact_text
 
 if TYPE_CHECKING:
     from src.orchestrator import Orchestrator
@@ -120,9 +120,10 @@ class TelegramInterface:
         await self.send_message(text)
 
     async def send_error_notification(self, stage: str, error: str) -> None:
+        safe_error = redact_text(error)[:300]
         text = (
             f"⚠️ Pipeline Error at stage: {stage}\n"
-            f"Details: {error[:300]}\n"
+            f"Details: {safe_error}\n"
             f"Use /run to retry."
         )
         await self.send_message(text)
@@ -165,7 +166,13 @@ class TelegramInterface:
         data = query.data or ""
 
         if data.startswith("select_idea:"):
-            idea_num = int(data.split(":")[1])
+            try:
+                idea_num = int(data.split(":", 1)[1])
+                if not (1 <= idea_num <= 5):
+                    raise ValueError("out of range")
+            except (ValueError, IndexError):
+                await query.edit_message_text("⚠️ Invalid idea selection. Please tap 1–5.")
+                return
             await query.edit_message_text(f"✍️ Selected idea #{idea_num}. Running Content Creator (Agent 2)...")
             await self.orchestrator.run_content_stage(idea_number=idea_num)
         elif data == "approve_video":
