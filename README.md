@@ -1,17 +1,20 @@
-# 🤖 Multi-Agent Content Ideation System
-
 <div align="center">
+
+<img src="assets/social_preview.png" alt="Multi-Agent Content Ideation System — Build 2036" width="100%" />
+
+<br />
+<br />
 
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://python.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Build 2036](https://img.shields.io/badge/Hackathon-Build%202036-blueviolet)](https://github.com/Souhrid-Dey/multi-agent-content-ideation-system)
 [![Powered by Gemini](https://img.shields.io/badge/Powered%20by-Google%20Gemini-4285F4?logo=google)](https://aistudio.google.com)
 [![Telegram Bot](https://img.shields.io/badge/Notifications-Telegram-26A5E4?logo=telegram)](https://telegram.org)
+[![Tests](https://img.shields.io/badge/Tests-13%20Passing%20(TC--01..14)-brightgreen)](docs/TEST_CASES.md)
 
-**An autonomous three-agent pipeline that researches trending AI/data science content every week,
-creates LinkedIn posts and Instagram reel scripts, and generates faceless videos — all delivered to your Telegram.**
+**An autonomous three-agent pipeline that researches trending AI & data science content every week, drafts LinkedIn posts and Instagram reel scripts, and renders captioned faceless videos — all delivered via Telegram & Google Drive.**
 
-[🚀 Quick Start](#-quick-start) · [📐 Architecture](#-architecture) · [🔑 API Keys](#-api-keys-needed) · [📖 Docs](docs/) · [🏆 Hackathon](#-build-2036-hackathon)
+[🚀 Quick Start](#-quick-start) · [📐 Architecture](#-architecture) · [🔑 API Keys](#-api-keys-needed) · [🧪 Tests](#-testing) · [📖 Docs](docs/) · [🏆 Hackathon](#-build-2036-hackathon)
 
 </div>
 
@@ -19,53 +22,51 @@ creates LinkedIn posts and Instagram reel scripts, and generates faceless videos
 
 ## 🎯 What This Does
 
-Every **Saturday morning**, three AI agents work together:
+Every **Saturday morning** (or on demand via Telegram `/run`), three LangGraph agents collaborate in sequence:
 
 | Agent | What it does | Output |
 |---|---|---|
-| 🔍 **Research Agent** | Searches 20+ industry sources, filters noise, scores viral potential | Weekly brief: Top 5 AI/DS ideas with scores |
-| ✍️ **Content Creator** | Turns your chosen idea into ready-to-post content | LinkedIn post + Instagram reel script |
-| 🎬 **Video Generator** | Converts the reel script into a faceless video | MP4 with voiceover, captions, music |
+| 🔍 **Research Agent** | Searches 20+ industry sources, excludes funding/noise, deduplicates semantically, scores virality | Weekly brief: Top 5 AI/DS ideas (`brief.json` & `brief.md`) |
+| ✍️ **Content Creator** | Turns your chosen idea into platform-native drafts respecting [`config/agent_rules.md`](config/agent_rules.md) | LinkedIn post + timed Reel script (`linkedin_draft.md`, `reel_script.md`) |
+| 🎬 **Video Generator** | Converts the reel script into a 1080×1920 vertical video with voiceover, captions & music | `video.mp4`, `captions.srt`, `hashtags.txt` |
 
-Everything is saved to your **Google Drive** and you get **Telegram notifications** at each step.
+Everything is saved locally in `state/weeks/WeekXX_YYYY/`, synced to **Google Drive**, and delivered with interactive inline buttons in **Telegram**.
 
 ---
 
 ## ✨ Key Features
 
-- 🔍 **Multi-source research** — Searches ArXiv, Reddit, Hacker News, tech blogs, research lab blogs, and more
-- 🚫 **Smart filtering** — Auto-excludes funding news, minor updates, and duplicate stories
-- 📊 **Virality scoring** — Each idea scored 0–100 on novelty, impact, visual potential, discussion factor, and timeliness
-- 💬 **Telegram-first** — All notifications and idea selection happen in Telegram via inline buttons
-- 🎥 **Faceless video** — 60-second vertical video (1080×1920) with voiceover, captions, and background music
-- 📁 **Google Drive sync** — All outputs saved to `ContentIdeasAgent/WeeklyBrief/WeekXX_YYYY/`
-- 💰 **100% Free** — Uses only free tiers: Gemini, Tavily (≈46 calls/month), Edge-TTS, MoviePy
-- 🔒 **Secure** — Secrets never touch the codebase; pre-commit hooks block accidental leaks
-- 🐳 **Docker-ready** — One-command setup with `docker-compose up`
+- 🔍 **Multi-source research** — Tavily (4 optimized queries = ~16 calls/month, strictly capped <500) + direct free ArXiv API (`cs.AI`, `cs.LG`, `cs.CL`, `stat.ML`)
+- 🚫 **Smart filtering & semantic dedup** — Word-boundary exclusion filters + Gemini `text-embedding-004` cosine similarity clustering (`>= 0.85`)
+- 📊 **5-dimension virality scoring** — Single-batch Gemini JSON scoring across Novelty, Practical Impact, Visual Potential, Discussion Factor, and Timeliness (`0–100`)
+- 💬 **Telegram-first human-in-the-loop** — Inline buttons `[1]–[5]` for idea selection and `[✅ Approve & Generate Video]` / `[✏️ Redo Drafts]`
+- 🎥 **Faceless vertical video** — 1080×1920 MP4 rendered via Pillow + MoviePy with Edge-TTS (`gTTS` fallback), burned-in captions, SRT subtitles, and optional royalty-free music
+- 📁 **Google Drive sync** — OAuth 2.0 Desktop App (`credentials.json`) creates `WeekXX_YYYY/` subfolders and uploads deliverables (with automatic local-only fallback)
+- 💰 **\$0/month** — Runs entirely on free tiers and open-source libraries
+- 🔒 **Security hardened** — Pre-commit `detect-secrets` baseline, automatic token redaction in logs/errors, prompt sanitization, Drive query escaping, and non-root Docker
 
 ---
 
 ## 🔑 API Keys Needed
 
-You need exactly **4 free API keys**. Setup time: ~15 minutes.
+You need **4 free credentials** (~15 minutes one-time setup):
 
-| Key | Where to get it | Cost |
+| Key / Credential | Where to get it | Cost |
 |---|---|---|
 | `GEMINI_API_KEY` | [aistudio.google.com](https://aistudio.google.com/app/apikey) | Free (60 RPM) |
-| `TAVILY_API_KEY` | [tavily.com](https://tavily.com) → Sign up → API Keys | Free (1000/month, we use ~46) |
+| `TAVILY_API_KEY` | [tavily.com](https://tavily.com) → Sign up → API Keys | Free (1,000/mo, uses ~16–46) |
 | `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` | [@BotFather](https://t.me/BotFather) on Telegram | Free |
-| `GDRIVE_FOLDER_ID` | Your Google Drive folder URL | Free |
+| `GDRIVE_FOLDER_ID` + `credentials.json` | Google Drive folder URL + OAuth Desktop Client ID | Free |
 
-📖 **Detailed guides:** [docs/API_KEYS.md](docs/API_KEYS.md) · [docs/TELEGRAM_BOT_SETUP.md](docs/TELEGRAM_BOT_SETUP.md) · [docs/GOOGLE_DRIVE_SETUP.md](docs/GOOGLE_DRIVE_SETUP.md)
+📖 **Step-by-step guides:** [API_KEYS.md](docs/API_KEYS.md) · [TELEGRAM_BOT_SETUP.md](docs/TELEGRAM_BOT_SETUP.md) · [GOOGLE_DRIVE_SETUP.md](docs/GOOGLE_DRIVE_SETUP.md)
 
 ---
 
 ## 🚀 Quick Start
 
 ### Prerequisites
-- Python 3.11+
-- `ffmpeg` installed ([download](https://ffmpeg.org/download.html) or `winget install ffmpeg`)
-- 4 free API keys (see above)
+- Python 3.11 or 3.12 (recommended for prebuilt media wheels)
+- `ffmpeg` (bundled automatically via `imageio-ffmpeg`, or install system-wide via `winget install ffmpeg` / `brew install ffmpeg`)
 
 ### 1. Clone & Setup
 
@@ -76,151 +77,71 @@ cd multi-agent-content-ideation-system
 # Windows
 .\scripts\setup.ps1
 
-# Linux / Mac
+# Linux / macOS
 bash scripts/setup.sh
 ```
 
-### 2. Configure API Keys
+### 2. Configure `.env` & Drive
 
-```bash
-# Edit .env with your keys (created from .env.example by setup script)
-notepad .env   # Windows
-nano .env      # Linux/Mac
-```
+1. Fill in your 4 keys in `.env` (created from `.env.example`).
+2. Place your OAuth Desktop `credentials.json` in the project root (see [GOOGLE_DRIVE_SETUP.md](docs/GOOGLE_DRIVE_SETUP.md)).
 
 ### 3. Run
 
 ```bash
-# Start the full system (Telegram bot + Saturday scheduler)
-make run
+# Start daemon (Telegram bot polling + Saturday 8:00 AM cron)
+python -m src.main
 
-# Or run agents individually for testing:
-make research   # Agent 1 only
-make create     # Agent 2 only (after research)
-make video      # Agent 3 only (after create)
-
-# Or manual trigger:
-python scripts/run_weekly.py
+# Or run individual agents via CLI:
+python -m src.main --agent research --no-notify
+python -m src.main --agent content --idea 1 --no-notify
+python -m src.main --agent video --no-notify
+python -m src.main --status
 ```
 
-### 4. Use via Telegram
-
-Send `/run` to your bot to trigger the pipeline anytime, or wait for the Saturday morning auto-run.
+Send `/run` to your Telegram bot anytime to trigger the weekly pipeline on demand.
 
 ---
 
 ## 📐 Architecture
 
 ```
-┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
-│  Agent 1:       │     │  Agent 2:       │     │  Agent 3:       │
-│  Research       │────▶│  Content Creator│────▶│  Video Generator│
-│                 │     │                 │     │                 │
-│  Tavily + ArXiv │     │  Gemini LLM     │     │  Edge-TTS       │
-│  Gemini scoring │     │  LinkedIn post  │     │  MoviePy video  │
-│  Top 5 brief    │     │  Reel script    │     │  Captions       │
-└────────┬────────┘     └────────┬────────┘     └────────┬────────┘
-         │  📩 Telegram          │  📩 Telegram           │  📩 Telegram
-         │  "Choose 1-5"         │  "Review drafts"       │  "Video ready"
-         ▼                       ▼                        ▼
-                    📁 Google Drive: ContentIdeasAgent/WeeklyBrief/WeekXX_YYYY/
+┌─────────────────────────┐     ┌─────────────────────────┐     ┌─────────────────────────┐
+│  Agent 1: Research      │────▶│  Agent 2: Content       │────▶│  Agent 3: Video         │
+│  • Tavily (4 queries)   │     │  • Reads agent_rules.md │     │  • Edge-TTS / gTTS      │
+│  • ArXiv (free API)     │     │  • LinkedIn post draft  │     │  • Pillow + MoviePy MP4 │
+│  • Dedup + Batch Score  │     │  • Timed Reel script    │     │  • SRT + Hashtags       │
+└────────────┬────────────┘     └────────────┬────────────┘     └────────────┬────────────┘
+             │  📩 Telegram [1..5]           │  📩 Telegram [Approve]        │  📩 Telegram [Link]
+             ▼                               ▼                               ▼
+                    📁 Local State & Google Drive: WeeklyBrief/WeekXX_YYYY/
 ```
 
-**Sources searched each week:**
-ArXiv · MIT Tech Review · DeepMind Blog · OpenAI Blog · Meta AI · Hugging Face · Towards Data Science · KDnuggets · Reddit (r/MachineLearning, r/datascience, r/LocalLLaMA) · Hacker News · VentureBeat · The Verge · Wired · Ars Technica · YouTube AI channels · Papers With Code · GitHub Trending · Anthropic · Mistral · and more
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full state machine diagram and security architecture.
 
 ---
 
-## 🗂️ Project Structure
-
-```
-multi-agent-content-ideation-system/
-├── src/
-│   ├── agents/          # Three agent implementations + base class
-│   ├── tools/           # Search, scoring, TTS, video, Drive, Telegram tools
-│   ├── prompts/         # LLM prompt templates
-│   └── models/          # Pydantic data models
-├── config/
-│   ├── agent_rules.md   # Customize tone, style, scoring
-│   ├── sources.yaml     # Search queries and source config
-│   └── scoring_weights.yaml
-├── docs/                # Setup guides and documentation
-├── tests/               # Test suite (14 test cases)
-├── memory/              # Persistent user and agent memory
-├── logs/                # Development and agent run logs
-└── state/               # Runtime state (gitignored)
-```
-
----
-
-## 🔒 Security
-
-- **Zero secrets in code** — all credentials in `.env` (gitignored)
-- **Pre-commit hooks** — `detect-secrets` scans every commit
-- **Secret redaction** — logger automatically redacts API key patterns
-- **Minimal permissions** — Drive: upload-only; Telegram: single chat
-- **Input sanitization** — external content sanitized before LLM prompts
-- **Non-root Docker** — runs as unprivileged user in container
-
----
-
-## ⚙️ Configuration
-
-Edit [`config/agent_rules.md`](config/agent_rules.md) to customize:
-- LinkedIn post tone and structure
-- Instagram reel style and pacing
-- Topics to focus on or exclude
-- Video visual style
-
-Edit [`config/sources.yaml`](config/sources.yaml) to adjust:
-- Tavily search queries
-- Exclusion keyword filters
-- Deduplication sensitivity
-
----
-
-## 🧪 Testing
+## 🧪 Testing & Code Quality
 
 ```bash
-make test                 # Run all 14 test cases
-make test-coverage        # Run with coverage report
+# Run all 13 tests covering TC-01..TC-14 (mocked APIs, zero cost)
+pytest tests/ -v
+
+# Lint & formatting checks
+ruff check src/ tests/
+black --check src/ tests/
 ```
 
-> [!NOTE]
-> Tests use mocked API responses — no real API calls or costs during testing.
-
-📖 See [docs/TEST_CASES.md](docs/TEST_CASES.md) for all test cases with expected results.
+📖 Full test matrix: [docs/TEST_CASES.md](docs/TEST_CASES.md)
 
 ---
 
 ## 🐳 Docker
 
 ```bash
-# Build and run
 docker-compose up -d
-
-# View logs
 docker-compose logs -f
 ```
-
-> Ensure `.env` is configured before running Docker.
-
----
-
-## 🏆 Build 2036 Hackathon
-
-This project is a submission for **[Build 2036](https://github.com/Souhrid-Dey/multi-agent-content-ideation-system)** under the challenge:
-
-> *"Develop autonomous multi-agent systems, vertical AI copilots, reasoning engines, and intelligent automation tools that transform decision-making across industries and public systems by 2036."*
-
-**How this addresses the challenge:**
-- ✅ **Autonomous** — runs weekly without human intervention until a decision point
-- ✅ **Multi-agent** — three specialized agents with handoff and state sharing
-- ✅ **Real-world impact** — saves 5–8 hours/week of content research and creation
-- ✅ **Teachable** — `agent_rules.md` and `sources.yaml` let users customize behavior
-- ✅ **Connectable** — agents share state; outputs feed into next agent automatically
-
-📖 [Full submission details](docs/HACKATHON_SUBMISSION.md)
 
 ---
 
@@ -228,33 +149,17 @@ This project is a submission for **[Build 2036](https://github.com/Souhrid-Dey/m
 
 | Guide | Description |
 |---|---|
-| [SETUP.md](docs/SETUP.md) | Detailed setup instructions |
-| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | System design and data flow |
-| [API_KEYS.md](docs/API_KEYS.md) | How to get each API key |
-| [TELEGRAM_BOT_SETUP.md](docs/TELEGRAM_BOT_SETUP.md) | Full Telegram bot creation guide |
-| [GOOGLE_DRIVE_SETUP.md](docs/GOOGLE_DRIVE_SETUP.md) | Google Drive folder setup |
-| [TEST_CASES.md](docs/TEST_CASES.md) | Test documentation with results |
-| [HACKATHON_SUBMISSION.md](docs/HACKATHON_SUBMISSION.md) | Hackathon submission answers |
+| [SETUP.md](docs/SETUP.md) | Full local & Docker setup guide |
+| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | State machine, agent internals & security |
+| [API_KEYS.md](docs/API_KEYS.md) | Free API key setup summary |
+| [TELEGRAM_BOT_SETUP.md](docs/TELEGRAM_BOT_SETUP.md) | BotFather + Chat ID walkthrough |
+| [GOOGLE_DRIVE_SETUP.md](docs/GOOGLE_DRIVE_SETUP.md) | OAuth 2.0 Desktop Drive setup |
+| [TEST_CASES.md](docs/TEST_CASES.md) | All 14 test cases & coverage |
+| [HACKATHON_SUBMISSION.md](docs/HACKATHON_SUBMISSION.md) | Build 2036 submission answers |
 
 ---
 
-## 🤝 Contributing
+## 🏆 Build 2036 Hackathon
 
-This project is open source under MIT license. Contributions welcome!
-
-1. Fork the repo
-2. Create a feature branch from `dev`
-3. Make changes with tests
-4. Open a PR to `dev` (never directly to `main`)
-
----
-
-## 📄 License
-
-MIT License — see [LICENSE](LICENSE) for details.
-
----
-
-<div align="center">
-Built with ❤️ for Build 2036 · Powered by Google Gemini · <a href="https://github.com/Souhrid-Dey/multi-agent-content-ideation-system">GitHub</a>
-</div>
+Built for **Build 2036 — Applied AI & Agentic Intelligence**.  
+Licensed under [MIT](LICENSE) · [GitHub Repository](https://github.com/Souhrid-Dey/multi-agent-content-ideation-system)

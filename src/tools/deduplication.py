@@ -175,7 +175,9 @@ class SemanticDeduplicator:
             try:
                 embeddings = self._compute_embeddings(texts)
             except Exception as exc:
-                logger.warning("Embedding call failed, falling back to URL-only dedup", error=str(exc))
+                logger.warning(
+                    "Embedding call failed, falling back to URL-only dedup", error=str(exc)
+                )
                 return [
                     MergedResult(
                         primary=r,

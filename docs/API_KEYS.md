@@ -61,7 +61,7 @@ Quick reference for getting all required API keys.
 2. Copy the folder ID from the URL
 3. Add to `.env`: `GDRIVE_FOLDER_ID=1ABC...`
 4. Enable Drive API in Google Cloud Console
-5. Create service account, share folder with its email
+5. Create an **OAuth client ID (Desktop app)** and save as `credentials.json` in the project root
 
 ---
 

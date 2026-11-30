@@ -44,8 +44,10 @@ class BaseAgent(ABC):
         if isinstance(data, str):
             path.write_text(data, encoding="utf-8")
         elif hasattr(data, "model_dump"):
-            path.write_text(json.dumps(data.model_dump(mode="json"), indent=2, ensure_ascii=False),
-                            encoding="utf-8")
+            path.write_text(
+                json.dumps(data.model_dump(mode="json"), indent=2, ensure_ascii=False),
+                encoding="utf-8",
+            )
         else:
             path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
         self.logger.info("State written", file=filename, path=str(path))

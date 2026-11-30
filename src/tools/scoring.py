@@ -77,6 +77,7 @@ class ViralityScorer:
         raw_score: float | None = None,
     ) -> float:
         """Compute composite 0-100 virality score using configured weights."""
+
         def clamp(v: float) -> float:
             return max(0.0, min(10.0, float(v)))
 
