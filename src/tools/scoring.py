@@ -138,13 +138,13 @@ class ViralityScorer:
         if not merged_results:
             return []
 
-        # Cap candidates sent to Gemini to keep token usage lean
-        candidates = merged_results[:25]
+        # Cap candidates sent to Gemini to keep token usage lean and latency fast (~15-30s)
+        candidates = merged_results[:12]
         stories_payload = [
             {
                 "index": idx,
-                "title": sanitize_text(item.primary.title, 150),
-                "summary": sanitize_text(item.primary.summary, 400),
+                "title": sanitize_text(item.primary.title, 140),
+                "summary": sanitize_text(item.primary.summary, 250),
                 "platforms": item.platforms_found_on,
                 "url": item.primary.url,
             }

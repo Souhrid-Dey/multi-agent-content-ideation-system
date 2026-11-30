@@ -6,6 +6,7 @@ Restricted strictly to the configured TELEGRAM_CHAT_ID for security.
 
 from __future__ import annotations
 
+import asyncio
 from typing import TYPE_CHECKING
 
 from telegram import Bot, InlineKeyboardButton, InlineKeyboardMarkup, Update
@@ -159,8 +160,11 @@ class TelegramInterface:
     async def _cmd_run(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         if not self._is_authorized(update) or not self.orchestrator:
             return
-        await update.message.reply_text("🔍 Starting weekly research (Agent 1)...")
-        await self.orchestrator.run_research_stage()
+        await update.message.reply_text(
+            "🔍 Starting weekly research (Agent 1)...\n"
+            "Searching sources, deduplicating & scoring top 5 ideas (~20–45s). Use /status anytime."
+        )
+        asyncio.create_task(self.orchestrator.run_research_stage())
 
     async def _handle_callback(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         if not self._is_authorized(update) or not self.orchestrator:
@@ -180,17 +184,17 @@ class TelegramInterface:
             await query.edit_message_text(
                 f"✍️ Selected idea #{idea_num}. Running Content Creator (Agent 2)..."
             )
-            await self.orchestrator.run_content_stage(idea_number=idea_num)
+            asyncio.create_task(self.orchestrator.run_content_stage(idea_number=idea_num))
         elif data == "approve_video":
             await query.edit_message_text("🎬 Approved! Generating faceless video (Agent 3)...")
-            await self.orchestrator.run_video_stage()
+            asyncio.create_task(self.orchestrator.run_video_stage())
         elif data == "redo_drafts":
             await query.edit_message_text("✏️ Regenerating drafts (Agent 2)...")
-            await self.orchestrator.run_content_stage()
+            asyncio.create_task(self.orchestrator.run_content_stage())
 
     def build_application(self) -> Application:
         """Build the python-telegram-bot Application with all handlers registered."""
-        app = Application.builder().token(self.token).build()
+        app = Application.builder().token(self.token).concurrent_updates(True).build()
         app.add_handler(CommandHandler("help", self._cmd_help))
         app.add_handler(CommandHandler("start", self._cmd_help))
         app.add_handler(CommandHandler("status", self._cmd_status))
