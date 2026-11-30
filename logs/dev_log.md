@@ -50,3 +50,19 @@ Updated at the completion of each development step.
 Phase 1 — Build Agent 1 (Research Agent)
 
 ---
+
+## 2026-11-30 — Phase 1: Agent 1 (Research Agent)
+
+**Status:** ✅ Complete
+
+### What was done:
+- Built `src/tools/tavily_search.py` with monthly budget tracking (`state/tavily_usage.json`, warn at 400, block at 480) and 24-hour result caching (`state/cache/`)
+- Built `src/tools/arxiv_search.py` for direct free ArXiv queries (`cs.AI`, `cs.LG`, `cs.CL`, `stat.ML`)
+- Built `src/tools/deduplication.py` with `ExclusionFilter` (funding/noise/date) and `SemanticDeduplicator` (Gemini `text-embedding-004` + cosine similarity >= 0.85)
+- Built `src/tools/scoring.py` with `ViralityScorer` (single-batch Gemini JSON scoring + weighted formula + engagement boost)
+- Built `src/agents/research_agent.py` using LangGraph `StateGraph` (`search -> filter -> deduplicate -> score -> generate_brief`) outputting `brief.json` and `brief.md`
+
+### Next step:
+Phase 2 — Build Agent 2 (Content Creator Agent)
+
+---
