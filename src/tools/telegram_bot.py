@@ -40,11 +40,15 @@ class TelegramInterface:
     def _is_authorized(self, update: Update) -> bool:
         chat = update.effective_chat
         if chat is None or str(chat.id) != self.chat_id:
-            logger.warning("Unauthorized Telegram access attempt blocked", chat_id=getattr(chat, "id", None))
+            logger.warning(
+                "Unauthorized Telegram access attempt blocked", chat_id=getattr(chat, "id", None)
+            )
             return False
         return True
 
-    async def send_message(self, text: str, reply_markup: InlineKeyboardMarkup | None = None) -> None:
+    async def send_message(
+        self, text: str, reply_markup: InlineKeyboardMarkup | None = None
+    ) -> None:
         await self.bot.send_message(
             chat_id=self.chat_id,
             text=text,
@@ -52,7 +56,9 @@ class TelegramInterface:
             disable_web_page_preview=True,
         )
 
-    async def send_brief_notification(self, brief: WeeklyBrief, drive_link: str | None = None) -> None:
+    async def send_brief_notification(
+        self, brief: WeeklyBrief, drive_link: str | None = None
+    ) -> None:
         """Send top-5 brief summary with inline [1]-[5] selection buttons."""
         lines = [
             f"📋 Weekly AI Brief Ready! (Week {brief.week_number:02d}/{brief.year})",
@@ -85,7 +91,7 @@ class TelegramInterface:
             f"✅ Drafts Ready for Review!\n"
             f"━━━━━━━━━━━━━━━━━━━━\n"
             f"📌 Topic: {linkedin.idea_title[:80]}\n\n"
-            f"💼 LinkedIn Preview:\n\"{preview}...\"\n\n"
+            f'💼 LinkedIn Preview:\n"{preview}..."\n\n'
             f"🎬 Reel Script: {len(reel.scenes)} scenes (~{reel.total_duration_seconds}s)\n"
         )
         if drive_link:
@@ -122,9 +128,7 @@ class TelegramInterface:
     async def send_error_notification(self, stage: str, error: str) -> None:
         safe_error = redact_text(error)[:300]
         text = (
-            f"⚠️ Pipeline Error at stage: {stage}\n"
-            f"Details: {safe_error}\n"
-            f"Use /run to retry."
+            f"⚠️ Pipeline Error at stage: {stage}\n" f"Details: {safe_error}\n" f"Use /run to retry."
         )
         await self.send_message(text)
 
@@ -173,7 +177,9 @@ class TelegramInterface:
             except (ValueError, IndexError):
                 await query.edit_message_text("⚠️ Invalid idea selection. Please tap 1–5.")
                 return
-            await query.edit_message_text(f"✍️ Selected idea #{idea_num}. Running Content Creator (Agent 2)...")
+            await query.edit_message_text(
+                f"✍️ Selected idea #{idea_num}. Running Content Creator (Agent 2)..."
+            )
             await self.orchestrator.run_content_stage(idea_number=idea_num)
         elif data == "approve_video":
             await query.edit_message_text("🎬 Approved! Generating faceless video (Agent 3)...")

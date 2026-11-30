@@ -47,6 +47,4 @@ def test_scores_in_valid_range_and_sorted():
     for idx, idea in enumerate(top5):
         assert 0.0 <= idea.virality_score <= 100.0
         assert idea.rank == idx + 1
-    assert all(
-        top5[i].virality_score >= top5[i + 1].virality_score for i in range(len(top5) - 1)
-    )
+    assert all(top5[i].virality_score >= top5[i + 1].virality_score for i in range(len(top5) - 1))

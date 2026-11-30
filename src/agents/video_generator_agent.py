@@ -153,8 +153,15 @@ class VideoGeneratorAgent(BaseAgent):
         except Exception as exc:
             self.logger.warning("Hashtag generation failed, using defaults", error=str(exc))
             tags = [
-                "#AI", "#MachineLearning", "#DataScience", "#GenAI", "#Tech",
-                "#ArtificialIntelligence", "#DeepLearning", "#AIReels", "#LearnOnReels",
+                "#AI",
+                "#MachineLearning",
+                "#DataScience",
+                "#GenAI",
+                "#Tech",
+                "#ArtificialIntelligence",
+                "#DeepLearning",
+                "#AIReels",
+                "#LearnOnReels",
             ]
         return {"hashtags": tags}
 
@@ -166,7 +173,9 @@ class VideoGeneratorAgent(BaseAgent):
 
         self.write_state("hashtags.txt", " ".join(hashtags))
 
-        size_mb = round(video_path.stat().st_size / (1024 * 1024), 2) if video_path.exists() else 0.0
+        size_mb = (
+            round(video_path.stat().st_size / (1024 * 1024), 2) if video_path.exists() else 0.0
+        )
         output = VideoOutput(
             video_path=str(video_path),
             captions_srt_path=str(srt_path),

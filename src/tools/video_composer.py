@@ -96,6 +96,7 @@ def _create_gradient_frame(spec: VideoSpec, text_overlay: str, caption_text: str
 
 def format_srt(captions: list[Caption]) -> str:
     """Convert Caption list into standard SRT subtitle format."""
+
     def _ts(sec: float) -> str:
         hrs = int(sec // 3600)
         mins = int((sec % 3600) // 60)
@@ -105,7 +106,9 @@ def format_srt(captions: list[Caption]) -> str:
 
     blocks = []
     for cap in captions:
-        blocks.append(f"{cap.index}\n{_ts(cap.start_seconds)} --> {_ts(cap.end_seconds)}\n{cap.text}\n")
+        blocks.append(
+            f"{cap.index}\n{_ts(cap.start_seconds)} --> {_ts(cap.end_seconds)}\n{cap.text}\n"
+        )
     return "\n".join(blocks)
 
 
@@ -146,7 +149,9 @@ class VideoComposer:
         current_time = 0.0
 
         try:
-            for idx, (scene, (aud_path, dur)) in enumerate(zip(script.scenes, scene_audio_paths), start=1):
+            for idx, (scene, (aud_path, dur)) in enumerate(
+                zip(script.scenes, scene_audio_paths), start=1
+            ):
                 frame = _create_gradient_frame(
                     self.spec,
                     text_overlay=scene.text_overlay or script.title,

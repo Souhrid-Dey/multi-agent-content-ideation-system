@@ -11,6 +11,7 @@ from src.models.idea import ScoredIdea
 
 class WeeklyBrief(BaseModel):
     """The full weekly research brief produced by Agent 1."""
+
     week_number: int = Field(ge=1, le=53)
     year: int
     generated_at: datetime = Field(default_factory=datetime.utcnow)

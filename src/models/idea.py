@@ -9,9 +9,10 @@ from pydantic import BaseModel, Field
 
 class RawResult(BaseModel):
     """A single result from any search source (Tavily or ArXiv)."""
+
     title: str
     summary: str
-    source_name: str               # e.g. "Tavily", "ArXiv", "Reddit"
+    source_name: str  # e.g. "Tavily", "ArXiv", "Reddit"
     url: str
     published_date: datetime | None = None
     raw_score: float | None = None  # Source-native engagement signal
@@ -19,6 +20,7 @@ class RawResult(BaseModel):
 
 class ScoredIdea(BaseModel):
     """A research result that has been scored and ranked."""
+
     rank: int = Field(ge=1, le=5)
     title: str
     summary: str = Field(description="2-3 sentence plain-English summary")

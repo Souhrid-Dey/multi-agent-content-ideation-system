@@ -76,7 +76,9 @@ async def run_cli(args: argparse.Namespace) -> None:
         print(f"Research complete: {brief.folder_name} ({len(brief.ideas)} ideas)")
     elif args.agent == "content":
         linkedin, reel = await orchestrator.run_content_stage(idea_number=args.idea)
-        print(f"Drafts ready: LinkedIn ({linkedin.char_count} chars), Reel ({len(reel.scenes)} scenes)")
+        print(
+            f"Drafts ready: LinkedIn ({linkedin.char_count} chars), Reel ({len(reel.scenes)} scenes)"
+        )
     elif args.agent == "video":
         video_out = await orchestrator.run_video_stage()
         print(f"Video ready: {video_out.video_path} ({video_out.duration_seconds}s)")
@@ -95,9 +97,15 @@ def main() -> None:
         choices=["research", "content", "video", "all"],
         help="Run a specific agent or the full pipeline instead of daemon mode",
     )
-    parser.add_argument("--idea", type=int, choices=[1, 2, 3, 4, 5], help="Idea rank to select (1-5)")
-    parser.add_argument("--status", action="store_true", help="Print current pipeline status and exit")
-    parser.add_argument("--no-notify", action="store_true", help="Disable Telegram notifications for CLI run")
+    parser.add_argument(
+        "--idea", type=int, choices=[1, 2, 3, 4, 5], help="Idea rank to select (1-5)"
+    )
+    parser.add_argument(
+        "--status", action="store_true", help="Print current pipeline status and exit"
+    )
+    parser.add_argument(
+        "--no-notify", action="store_true", help="Disable Telegram notifications for CLI run"
+    )
     args = parser.parse_args()
 
     asyncio.run(run_cli(args))

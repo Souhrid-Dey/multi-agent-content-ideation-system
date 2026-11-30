@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import re
+from pathlib import Path
 from typing import Any, TypedDict
 
 import google.generativeai as genai
@@ -49,7 +50,7 @@ def format_reel_markdown(script: ReelScript) -> str:
                 f"### Scene {scene.scene_number} ({scene.duration_seconds}s)",
                 f"- **Text Overlay:** `{scene.text_overlay}`",
                 f"- **Visual:** {scene.visual_description}",
-                f"- **Narration:** \"{scene.narration}\"",
+                f'- **Narration:** "{scene.narration}"',
                 "",
             ]
         )
@@ -64,11 +65,20 @@ class ContentCreatorAgent(BaseAgent):
         self,
         api_key: str | None = None,
         model_name: str = "gemini-2.0-flash",
+        rules_path: Path | str = "config/agent_rules.md",
     ):
         super().__init__(name="content_creator")
         self.api_key = api_key or settings.gemini_api_key
         self.model_name = model_name
+        self.rules_path = Path(rules_path)
         self.graph = self._build_graph()
+
+    def _load_custom_rules(self) -> str:
+        """Load customizable style rules from config/agent_rules.md if available."""
+        if self.rules_path.exists():
+            text = self.rules_path.read_text(encoding="utf-8").strip()
+            return f"\n\nCUSTOM STYLE GUIDELINES:\n{text[:1500]}"
+        return ""
 
     def _build_graph(self):
         workflow = StateGraph(ContentState)
@@ -120,11 +130,14 @@ class ContentCreatorAgent(BaseAgent):
         idea = state["idea"]
         self.logger.info("Generating LinkedIn post", title=idea.title[:60])
 
-        prompt = LINKEDIN_POST_PROMPT.format(
-            title=sanitize_text(idea.title, 200),
-            summary=sanitize_text(idea.summary, 500),
-            why_viral=sanitize_text(idea.why_viral, 300),
-            source_url=idea.primary_url,
+        prompt = (
+            LINKEDIN_POST_PROMPT.format(
+                title=sanitize_text(idea.title, 200),
+                summary=sanitize_text(idea.summary, 500),
+                why_viral=sanitize_text(idea.why_viral, 300),
+                source_url=idea.primary_url,
+            )
+            + self._load_custom_rules()
         )
         full_text = self._generate_text(prompt)
 
@@ -205,7 +218,9 @@ class ContentCreatorAgent(BaseAgent):
         self.logger.info("Content drafts saved")
         return {"error": None}
 
-    async def run(self, idea: ScoredIdea | None = None, **kwargs) -> tuple[LinkedInPost, ReelScript]:
+    async def run(
+        self, idea: ScoredIdea | None = None, **kwargs
+    ) -> tuple[LinkedInPost, ReelScript]:
         """Execute Agent 2 to generate LinkedIn post + Instagram Reel script."""
         self.update_pipeline_state(stage="CREATING_CONTENT")
         initial: ContentState = {"idea": idea} if idea is not None else {"error": None}

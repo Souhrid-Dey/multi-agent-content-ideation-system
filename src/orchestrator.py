@@ -96,6 +96,11 @@ class Orchestrator:
         with learnings_path.open("a", encoding="utf-8") as f:
             f.write(entry)
 
+        user_mem_path = self.memory_dir / "user_memory.md"
+        if user_mem_path.exists():
+            with user_mem_path.open("a", encoding="utf-8") as f:
+                f.write(f"- `[{ts}]` Selected `{idea.category}` topic: {idea.title[:80]}\n")
+
     async def _get_telegram(self) -> TelegramInterface | None:
         if not self.notify:
             return None
@@ -108,7 +113,9 @@ class Orchestrator:
         try:
             brief = await self.research_agent.run()
             drive_link = self.drive_uploader.upload_week_folder(brief.folder_name, self.week_folder)
-            self._set_status("AWAITING_SELECTION", week_folder=brief.folder_name, drive_link=drive_link)
+            self._set_status(
+                "AWAITING_SELECTION", week_folder=brief.folder_name, drive_link=drive_link
+            )
             self._append_user_log(
                 "RESEARCH_COMPLETE",
                 f"Generated {brief.folder_name} brief with top idea: {brief.top_idea.title[:60]}",
@@ -147,7 +154,9 @@ class Orchestrator:
         self._record_learning(chosen)
         return chosen
 
-    async def run_content_stage(self, idea_number: int | None = None) -> tuple[LinkedInPost, ReelScript]:
+    async def run_content_stage(
+        self, idea_number: int | None = None
+    ) -> tuple[LinkedInPost, ReelScript]:
         """Stage 2: Run Agent 2 on chosen idea, upload drafts, notify user."""
         try:
             idea: ScoredIdea | None = None
@@ -158,7 +167,9 @@ class Orchestrator:
             week_name = get_week_folder_name()
             drive_link = self.drive_uploader.upload_week_folder(week_name, self.week_folder)
             self._set_status("AWAITING_APPROVAL", week_folder=week_name, drive_link=drive_link)
-            self._append_user_log("DRAFTS_CREATED", f"LinkedIn + Reel script ready for: {linkedin.idea_title[:60]}")
+            self._append_user_log(
+                "DRAFTS_CREATED", f"LinkedIn + Reel script ready for: {linkedin.idea_title[:60]}"
+            )
 
             tg = await self._get_telegram()
             if tg is not None:
@@ -180,7 +191,10 @@ class Orchestrator:
             week_name = get_week_folder_name()
             drive_link = self.drive_uploader.upload_week_folder(week_name, self.week_folder)
             self._set_status("COMPLETE", week_folder=week_name, drive_link=drive_link)
-            self._append_user_log("VIDEO_GENERATED", f"Video ready ({video_out.duration_seconds}s) for: {video_out.idea_title[:60]}")
+            self._append_user_log(
+                "VIDEO_GENERATED",
+                f"Video ready ({video_out.duration_seconds}s) for: {video_out.idea_title[:60]}",
+            )
 
             tg = await self._get_telegram()
             if tg is not None:
