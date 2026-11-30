@@ -10,7 +10,7 @@ readme = "README.md"
 license = {file = "LICENSE"}
 requires-python = ">=3.11"
 authors = [
-  {name = "Souhrid Dey", email = "dsouhrid@gmail.com"},
+  {name = "Souhrid Dey"},
 ]
 keywords = ["ai", "agents", "langgraph", "content-creation", "automation", "gemini"]
 classifiers = [
