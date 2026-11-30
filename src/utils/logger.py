@@ -29,7 +29,7 @@ def redact_text(text: str) -> str:
     return text
 
 
-def _redact_secrets(event_dict):
+def _redact_secrets(_logger, _method_name, event_dict):
     """Structlog processor: redact known secret patterns from log values."""
     for key, value in event_dict.items():
         if isinstance(value, str):
