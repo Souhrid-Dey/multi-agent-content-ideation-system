@@ -333,6 +333,19 @@ docker-compose up -d
 
 ---
 
+## 📱 Quick Access (Scan to Open)
+
+<div align="center">
+
+| GitHub Repository | YouTube Demo Video |
+| :---: | :---: |
+| <img src="assets/github-repository-qr.png" alt="GitHub Repository QR Code" width="180" /> | <img src="assets/youtube-video-qr.png" alt="YouTube Demo Video QR Code" width="180" /> |
+| [github.com/Souhrid-Dey/multi-agent-content-ideation-system](https://github.com/Souhrid-Dey/multi-agent-content-ideation-system) | [youtube.com/watch?v=w0Wk79HunO4](https://www.youtube.com/watch?v=w0Wk79HunO4) |
+
+</div>
+
+---
+
 <div align="center">
 Built for <strong>Build 2036</strong> · MIT Licensed (<a href="LICENSE">LICENSE</a>) · <a href="https://github.com/Souhrid-Dey/multi-agent-content-ideation-system">GitHub Repository</a>
 </div>
