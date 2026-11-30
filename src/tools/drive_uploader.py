@@ -64,11 +64,18 @@ class DriveUploader:
             logger.error("Google Drive connection test failed", error=str(exc))
             return False
 
+    @staticmethod
+    def _escape_query(value: str) -> str:
+        """Escape single quotes and backslashes for Drive API query strings."""
+        return value.replace("\\", "\\\\").replace("'", "\\'")
+
     def _get_or_create_subfolder(self, service, subfolder_name: str) -> str:
         """Find or create `subfolder_name` inside `self.folder_id`."""
+        safe_name = self._escape_query(subfolder_name)
+        safe_parent = self._escape_query(self.folder_id)
         query = (
-            f"name = '{subfolder_name}' and "
-            f"'{self.folder_id}' in parents and "
+            f"name = '{safe_name}' and "
+            f"'{safe_parent}' in parents and "
             f"mimeType = 'application/vnd.google-apps.folder' and "
             f"trashed = false"
         )
@@ -114,7 +121,9 @@ class DriveUploader:
                 mime_type = mime_type or "application/octet-stream"
 
                 # Check if file already exists in subfolder to update instead of duplicating
-                q = f"name = '{filename}' and '{target_folder_id}' in parents and trashed = false"
+                safe_fname = self._escape_query(filename)
+                safe_target = self._escape_query(target_folder_id)
+                q = f"name = '{safe_fname}' and '{safe_target}' in parents and trashed = false"
                 existing = service.files().list(q=q, fields="files(id)").execute().get("files", [])
                 media = MediaFileUpload(str(file_path), mimetype=mime_type, resumable=True)
 

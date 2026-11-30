@@ -6,7 +6,7 @@ Google Drive uploads, Telegram notifications, and runtime user logs/memory.
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -20,7 +20,7 @@ from src.models.video import VideoOutput
 from src.tools.drive_uploader import DriveUploader
 from src.tools.telegram_bot import TelegramInterface
 from src.utils.date_utils import get_week_folder_name
-from src.utils.logger import get_logger
+from src.utils.logger import get_logger, redact_text
 
 logger = get_logger(__name__)
 
@@ -73,7 +73,7 @@ class Orchestrator:
         current.update(
             {
                 "stage": stage,
-                "updated_at": datetime.now(tz=timezone.utc).isoformat(),
+                "updated_at": datetime.now(tz=UTC).isoformat(),
                 **kwargs,
             }
         )
@@ -81,14 +81,14 @@ class Orchestrator:
 
     def _append_user_log(self, action: str, details: str) -> None:
         log_path = self.memory_dir / "user_log.md"
-        ts = datetime.now(tz=timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+        ts = datetime.now(tz=UTC).strftime("%Y-%m-%d %H:%M UTC")
         entry = f"- `[{ts}]` **{action}** — {details}\n"
         with log_path.open("a", encoding="utf-8") as f:
             f.write(entry)
 
     def _record_learning(self, idea: ScoredIdea) -> None:
         learnings_path = self.memory_dir / "agent_learnings.md"
-        ts = datetime.now(tz=timezone.utc).strftime("%Y-%m-%d")
+        ts = datetime.now(tz=UTC).strftime("%Y-%m-%d")
         entry = (
             f"- `[{ts}]` User selected rank #{idea.rank} "
             f"(score `{idea.virality_score}/100`, category `{idea.category}`): {idea.title[:80]}\n"
@@ -119,11 +119,12 @@ class Orchestrator:
                 await tg.send_brief_notification(brief, drive_link=drive_link)
             return brief
         except Exception as exc:
-            self._set_status("ERROR", error=str(exc), failed_stage="RESEARCH")
-            logger.error("Research stage failed", error=str(exc))
+            safe_err = redact_text(str(exc))
+            self._set_status("ERROR", error=safe_err, failed_stage="RESEARCH")
+            logger.error("Research stage failed", error=safe_err)
             tg = await self._get_telegram()
             if tg is not None:
-                await tg.send_error_notification("RESEARCH", str(exc))
+                await tg.send_error_notification("RESEARCH", safe_err)
             raise
 
     def select_idea(self, idea_number: int) -> ScoredIdea:
@@ -164,11 +165,12 @@ class Orchestrator:
                 await tg.send_drafts_notification(linkedin, reel, drive_link=drive_link)
             return linkedin, reel
         except Exception as exc:
-            self._set_status("ERROR", error=str(exc), failed_stage="CONTENT_CREATION")
-            logger.error("Content stage failed", error=str(exc))
+            safe_err = redact_text(str(exc))
+            self._set_status("ERROR", error=safe_err, failed_stage="CONTENT_CREATION")
+            logger.error("Content stage failed", error=safe_err)
             tg = await self._get_telegram()
             if tg is not None:
-                await tg.send_error_notification("CONTENT_CREATION", str(exc))
+                await tg.send_error_notification("CONTENT_CREATION", safe_err)
             raise
 
     async def run_video_stage(self) -> VideoOutput:
@@ -185,11 +187,12 @@ class Orchestrator:
                 await tg.send_video_notification(video_out, drive_link=drive_link)
             return video_out
         except Exception as exc:
-            self._set_status("ERROR", error=str(exc), failed_stage="VIDEO_GENERATION")
-            logger.error("Video stage failed", error=str(exc))
+            safe_err = redact_text(str(exc))
+            self._set_status("ERROR", error=safe_err, failed_stage="VIDEO_GENERATION")
+            logger.error("Video stage failed", error=safe_err)
             tg = await self._get_telegram()
             if tg is not None:
-                await tg.send_error_notification("VIDEO_GENERATION", str(exc))
+                await tg.send_error_notification("VIDEO_GENERATION", safe_err)
             raise
 
     async def run_full_pipeline(self, auto_select_idea: int = 1) -> VideoOutput:

@@ -8,24 +8,32 @@ from __future__ import annotations
 
 import logging
 import re
-import structlog
 from pathlib import Path
 
-# Patterns that look like API keys/tokens — redacted before logging
+import structlog
+
+# Patterns that look like API keys/tokens — redacted before logging or saving errors
 _SECRET_PATTERNS = [
-    re.compile(r"(AIza[0-9A-Za-z\-_]{35})", re.I),          # Google API keys
-    re.compile(r"([0-9]{8,10}:[A-Za-z0-9\-_]{35})", re.I),  # Telegram bot tokens
-    re.compile(r"(tvly-[A-Za-z0-9]{30,})", re.I),            # Tavily keys
+    re.compile(r"(AIza[0-9A-Za-z\-_]{35})", re.I),              # Google API keys
+    re.compile(r"(bot[0-9]{8,10}:[A-Za-z0-9\-_]{20,})", re.I),  # Telegram bot URLs
+    re.compile(r"([0-9]{8,10}:[A-Za-z0-9\-_]{30,})", re.I),     # Telegram bot tokens
+    re.compile(r"(tvly-[A-Za-z0-9\-_]{20,})", re.I),            # Tavily keys
+    re.compile(r"(Bearer\s+[A-Za-z0-9\-_\.]{20,})", re.I),      # Bearer tokens
 ]
+
+
+def redact_text(text: str) -> str:
+    """Scrub any known API key/token patterns from arbitrary text."""
+    for pattern in _SECRET_PATTERNS:
+        text = pattern.sub("[REDACTED]", text)
+    return text
 
 
 def _redact_secrets(event_dict):
     """Structlog processor: redact known secret patterns from log values."""
     for key, value in event_dict.items():
         if isinstance(value, str):
-            for pattern in _SECRET_PATTERNS:
-                value = pattern.sub("[REDACTED]", value)
-            event_dict[key] = value
+            event_dict[key] = redact_text(value)
     return event_dict
 
 

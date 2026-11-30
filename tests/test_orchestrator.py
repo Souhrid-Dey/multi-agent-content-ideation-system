@@ -156,3 +156,19 @@ def test_no_secrets_in_tracked_files():
             content = p.read_text(encoding="utf-8", errors="ignore")
             for pat in secret_patterns:
                 assert not pat.search(content), f"Potential secret found in {rel_path}"
+
+
+@pytest.mark.security
+def test_redact_text_scrubs_secrets():
+    """Verify logger/error redactor masks Gemini, Tavily, and Telegram bot URLs."""
+    from src.utils.logger import redact_text
+
+    sample = (
+        "Failed calling https://api.telegram.org/bot123456789:ABCdefGHIjklMNOpqrSTUvwxYZ12345/getMe "
+        "with key AIzaSyDummyKey1234567890123456789012345 and tvly-dev123456789012345678901234"
+    )
+    scrubbed = redact_text(sample)
+    assert "ABCdef" not in scrubbed
+    assert "AIzaSy" not in scrubbed
+    assert "tvly-dev" not in scrubbed
+    assert "[REDACTED]" in scrubbed

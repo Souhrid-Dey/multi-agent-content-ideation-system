@@ -1,6 +1,6 @@
 """Tests for Agent 1: Research Agent, search tools, exclusion filter, and budget guard."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
@@ -40,13 +40,13 @@ def test_arxiv_returns_recent_papers():
         title="Reasoning in Multi-Agent Systems",
         summary="We study autonomous multi-agent reasoning.",
         entry_id="https://arxiv.org/abs/2611.99999",
-        published=datetime.now(tz=timezone.utc) - timedelta(days=2),
+        published=datetime.now(tz=UTC) - timedelta(days=2),
     )
     old_paper = SimpleNamespace(
         title="Old Paper From Last Month",
         summary="Outdated paper.",
         entry_id="https://arxiv.org/abs/2610.00001",
-        published=datetime.now(tz=timezone.utc) - timedelta(days=30),
+        published=datetime.now(tz=UTC) - timedelta(days=30),
     )
     tool.client = MagicMock()
     tool.client.results.return_value = [recent_paper, old_paper]

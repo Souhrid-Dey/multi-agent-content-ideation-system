@@ -1,12 +1,13 @@
 """Date utility helpers."""
 
 from __future__ import annotations
-from datetime import datetime, timedelta, timezone
+
+from datetime import UTC, datetime, timedelta
 
 
 def get_current_week() -> tuple[int, int]:
     """Return (week_number, year) for the current date (ISO week)."""
-    now = datetime.now(tz=timezone.utc)
+    now = datetime.now(tz=UTC)
     iso = now.isocalendar()
     return iso.week, iso.year
 
@@ -19,7 +20,7 @@ def get_week_folder_name() -> str:
 
 def get_last_7_days() -> tuple[datetime, datetime]:
     """Return (start, end) datetimes for the last 7 days window."""
-    end = datetime.now(tz=timezone.utc)
+    end = datetime.now(tz=UTC)
     start = end - timedelta(days=7)
     return start, end
 
@@ -27,6 +28,6 @@ def get_last_7_days() -> tuple[datetime, datetime]:
 def is_within_last_7_days(dt: datetime) -> bool:
     """Check if a datetime falls within the last 7 days."""
     if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
+        dt = dt.replace(tzinfo=UTC)
     start, end = get_last_7_days()
     return start <= dt <= end

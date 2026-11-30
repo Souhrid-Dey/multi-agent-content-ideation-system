@@ -5,7 +5,7 @@ Searches cs.AI, cs.LG, cs.CL, stat.ML for papers published in the last 7 days.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC
 from pathlib import Path
 from typing import Any
 
@@ -57,7 +57,7 @@ class ArxivSearchTool:
             for paper in self.client.results(search):
                 pub_dt = paper.published
                 if pub_dt.tzinfo is None:
-                    pub_dt = pub_dt.replace(tzinfo=timezone.utc)
+                    pub_dt = pub_dt.replace(tzinfo=UTC)
 
                 if days_lookback == 7 and not is_within_last_7_days(pub_dt):
                     continue

@@ -13,14 +13,15 @@ os.environ.setdefault("TELEGRAM_BOT_TOKEN", "123456:test_telegram_token")
 os.environ.setdefault("TELEGRAM_CHAT_ID", "999999999")
 os.environ.setdefault("GDRIVE_FOLDER_ID", "test_gdrive_folder_id")
 
+from datetime import UTC, datetime
+
 import pytest
-from datetime import datetime, timezone
 
 
 @pytest.fixture
 def mock_tavily_response():
     """Mock Tavily API response with realistic AI stories + 1 funding story."""
-    now = datetime.now(tz=timezone.utc).isoformat()
+    now = datetime.now(tz=UTC).isoformat()
     return {
         "results": [
             {
