@@ -1,0 +1,27 @@
+# Scoring weights for virality score calculation
+# All weights must sum to 1.0
+# Edit these to adjust what makes an idea "viral"
+
+scoring:
+  weights:
+    novelty: 0.25           # How new/original is this idea?
+    practical_impact: 0.25  # Does it solve a real problem?
+    visual_potential: 0.20  # Can it be shown / demonstrated visually?
+    discussion_factor: 0.15 # Will people debate / share it?
+    timeliness: 0.15        # Is it happening right now?
+
+  # Score thresholds for labels
+  labels:
+    high_viral: 80    # Score >= 80 → "🔥 High Viral Potential"
+    medium_viral: 60  # Score >= 60 → "⚡ Strong Potential"
+    low_viral: 40     # Score >= 40 → "📌 Solid Pick"
+    skip: 40          # Score < 40 → exclude from brief
+
+  # Min/max scores for normalization (from LLM 0-10 scale)
+  llm_scale_min: 0
+  llm_scale_max: 10
+
+  # Engagement signal boost (added to base score, capped at 10)
+  engagement_boost:
+    enabled: true
+    max_boost: 10

@@ -1,0 +1,119 @@
+# ============================================================
+# Sources Configuration
+# Tavily queries + ArXiv categories + exclusion filters
+# ============================================================
+
+# --- Tavily Search Queries ---
+# Exactly 4 queries per weekly run = 16 Tavily calls/month
+# Carefully crafted to cover all industry-watched sources
+tavily:
+  max_results_per_query: 10
+  search_depth: "advanced"      # Tavily depth setting
+  include_answer: false         # We do our own synthesis
+  days_lookback: 7              # Only last 7 days
+  queries:
+    - "most impactful AI machine learning data science breakthroughs this week"
+    - "new AI research paper model release open source tool trending this week"
+    - "AI data science real world application industry deployment case study this week"
+    - "generative AI LLM agent reasoning multimodal breakthrough viral trending this week"
+
+# --- ArXiv Direct Search (free, no API key) ---
+# Runs in addition to Tavily — does not count toward budget
+arxiv:
+  categories:
+    - "cs.AI"    # Artificial Intelligence
+    - "cs.LG"    # Machine Learning
+    - "cs.CL"    # Computation and Language (NLP/LLMs)
+    - "stat.ML"  # Statistics - Machine Learning
+  max_results: 20
+  sort_by: "submittedDate"
+  keywords:
+    - "large language model"
+    - "reasoning"
+    - "agent"
+    - "multimodal"
+    - "diffusion"
+    - "transformer"
+    - "benchmark"
+    - "fine-tuning"
+    - "retrieval"
+
+# --- Industry Sources (for context — Tavily naturally hits these) ---
+# These are the sources the industry and media watch closely
+high_priority_domains:
+  academic:
+    - arxiv.org
+    - paperswithcode.com
+    - semanticscholar.org
+    - scholar.google.com
+  research_labs:
+    - deepmind.google.com
+    - openai.com
+    - ai.meta.com
+    - research.microsoft.com
+    - anthropic.com
+    - mistral.ai
+    - huggingface.co
+  tech_news:
+    - technologyreview.mit.edu
+    - theverge.com
+    - wired.com
+    - arstechnica.com
+    - venturebeat.com
+    - techcrunch.com
+  data_science_specific:
+    - towardsdatascience.com
+    - kdnuggets.com
+    - analyticsvidhya.com
+    - machinelearningmastery.com
+    - datacamp.com
+  community:
+    - reddit.com/r/MachineLearning
+    - reddit.com/r/datascience
+    - reddit.com/r/LocalLLaMA
+    - news.ycombinator.com
+  developer:
+    - github.com
+    - huggingface.co/blog
+  video:
+    - youtube.com  # Channels: Two Minute Papers, Yannic Kilcher, 3Blue1Brown, Fireship
+
+# --- Exclusion Filters ---
+# Results containing ANY of these patterns are automatically excluded
+exclusions:
+  funding_keywords:
+    - "raises $"
+    - "raised $"
+    - "funding round"
+    - "Series A"
+    - "Series B"
+    - "Series C"
+    - "seed round"
+    - "valuation"
+    - "acquires"
+    - "acquisition"
+    - "merger"
+    - "IPO"
+    - "venture capital"
+    - "VC-backed"
+  noise_keywords:
+    - "minor update"
+    - "bug fix"
+    - "version bump"
+    - "patch release"
+    - "changelog"
+    - "hotfix"
+    - "maintenance release"
+  content_types_to_skip:
+    - "job posting"
+    - "hiring"
+    - "we are hiring"
+    - "job opening"
+    - "advertisement"
+    - "sponsored"
+    - "press release"
+
+# --- Deduplication Settings ---
+deduplication:
+  similarity_threshold: 0.85   # Cosine similarity above this → merge stories
+  embedding_model: "models/text-embedding-004"  # Gemini embedding model (free)
