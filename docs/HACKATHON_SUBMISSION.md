@@ -70,4 +70,4 @@ _Add screenshots of Telegram bot messages, generated `brief.md`, `linkedin_draft
 
 ### 14. GitHub and Demo Video URL
 - **GitHub Public Repository:** https://github.com/Souhrid-Dey/multi-agent-content-ideation-system
-- **Demo Video URL:** _Add link after recording demo_
+- **Demo Video URL:** https://www.youtube.com/watch?v=w0Wk79HunO4
