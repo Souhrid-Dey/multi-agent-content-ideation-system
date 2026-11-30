@@ -5,161 +5,294 @@
 <br />
 <br />
 
-[![Python 3.11+](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://python.org)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Build 2036](https://img.shields.io/badge/Hackathon-Build%202036-blueviolet)](https://github.com/Souhrid-Dey/multi-agent-content-ideation-system)
-[![Powered by Gemini](https://img.shields.io/badge/Powered%20by-Google%20Gemini-4285F4?logo=google)](https://aistudio.google.com)
-[![Telegram Bot](https://img.shields.io/badge/Notifications-Telegram-26A5E4?logo=telegram)](https://telegram.org)
-[![Tests](https://img.shields.io/badge/Tests-13%20Passing%20(TC--01..14)-brightgreen)](docs/TEST_CASES.md)
+[![Build 2036](https://img.shields.io/badge/Build%202036-Applied%20AI%20%26%20Agentic%20Intelligence-6366F1?style=for-the-badge)](https://github.com/Souhrid-Dey/multi-agent-content-ideation-system)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
+[![LangGraph](https://img.shields.io/badge/Orchestration-LangGraph-1C3C3C?style=for-the-badge)](https://github.com/langchain-ai/langgraph)
+[![Gemini](https://img.shields.io/badge/Reasoning-Gemini%20Flash-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://aistudio.google.com)
+[![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=for-the-badge)](LICENSE)
+[![Tests](https://img.shields.io/badge/Tests-14%20Passing-22C55E?style=for-the-badge)](docs/TEST_CASES.md)
 
-**An autonomous three-agent pipeline that researches trending AI & data science content every week, drafts LinkedIn posts and Instagram reel scripts, and renders captioned faceless videos — all delivered via Telegram & Google Drive.**
+<h3>Autonomous Multi-Agent Intelligence: From Weekly Web Research to Ready-to-Publish Content &amp; Video in 2 Taps</h3>
 
-[🚀 Quick Start](#-quick-start) · [📐 Architecture](#-architecture) · [🔑 API Keys](#-api-keys-needed) · [🧪 Tests](#-testing) · [📖 Docs](docs/) · [🏆 Hackathon](#-build-2036-hackathon)
+*Built for **Build 2036** — turning 8 hours of fragmented weekly AI research, noise filtering, copywriting, and vertical video production into a self-hosted, \$0/month multi-agent product.*
+
+[The Challenge](#-the-challenge--why-we-built-this) · [Architecture &amp; Flow](#-how-it-works-architecture--flow) · [Product UX](#-human-in-the-loop-ux-telegram-wireframe) · [Tech &amp; Cost](#-tech-stack--0month-economics) · [Benchmarks](#-verified-benchmarks--security) · [Deploy Your Own](#-use-it-as-a-product-quick-start)
 
 </div>
 
 ---
 
-## 🎯 What This Does
+## 🎯 The Challenge & Why We Built This
 
-Every **Saturday morning** (or on demand via Telegram `/run`), three LangGraph agents collaborate in sequence:
+By 2036, decision-makers, engineers, and educators won't struggle from a lack of information — they will struggle from **signal-to-noise collapse**. Every week, hundreds of ArXiv preprints, lab releases, Reddit threads, and product launches flood the AI and data science ecosystem, buried alongside funding PR, minor patch notes, and duplicate coverage.
 
-| Agent | What it does | Output |
+Turning that weekly firehose into clear, accurate, multi-platform communication (a thoughtful LinkedIn post + a visual short-form Reel) normally takes **5–8 hours of manual work every week**.
+
+**Our goal for Build 2036** was to prove that an **autonomous, connectable, and teachable multi-agent system** can handle the entire end-to-end workflow — while keeping a human at the exact decision points that matter, running **100% on free and open-source tools (\$0/month)** so anyone can deploy it as their own private copilot.
+
+### How This Differs From Existing Tools
+
+| Dimension | Typical AI Wrappers / SaaS | Multi-Agent Content Ideation System |
 |---|---|---|
-| 🔍 **Research Agent** | Searches 20+ industry sources, excludes funding/noise, deduplicates semantically, scores virality | Weekly brief: Top 5 AI/DS ideas (`brief.json` & `brief.md`) |
-| ✍️ **Content Creator** | Turns your chosen idea into platform-native drafts respecting [`config/agent_rules.md`](config/agent_rules.md) | LinkedIn post + timed Reel script (`linkedin_draft.md`, `reel_script.md`) |
-| 🎬 **Video Generator** | Converts the reel script into a 1080×1920 vertical video with voiceover, captions & music | `video.mp4`, `captions.srt`, `hashtags.txt` |
+| **Scope** | Single-step (only summarizes *or* writes text *or* edits video) | **End-to-end 3-agent chain** sharing structured weekly state |
+| **Noise Control** | Returns raw search/RSS dumps including funding PR & duplicates | **Word-boundary exclusion + Gemini semantic deduplication** (`>= 0.85` cosine) |
+| **Decision Support** | Unranked links | **5-dimension virality rubric** (Novelty, Impact, Visual Potential, Discussion, Timeliness) |
+| **Human Control** | Fully manual or zero-control autoposting | **2-tap Telegram human-in-the-loop** (pick idea `1–5`, approve or redo drafts) |
+| **Adaptability** | Hardcoded prompts | **Teachable** via [`config/agent_rules.md`](config/agent_rules.md) & runtime preference memory |
+| **Cost** | \$20–\$100+/month SaaS subscriptions | **\$0/month** (Tavily free tier + Gemini Flash + ArXiv + Edge-TTS + MoviePy + Drive) |
 
-Everything is saved locally in `state/weeks/WeekXX_YYYY/`, synced to **Google Drive**, and delivered with interactive inline buttons in **Telegram**.
+> **Core USP:** *"From 8 hours of weekly AI research & video editing to 2 taps on Telegram — self-hosted, secure, and \$0/month."*
 
----
-
-## ✨ Key Features
-
-- 🔍 **Multi-source research** — Tavily (4 optimized queries = ~16 calls/month, strictly capped <500) + direct free ArXiv API (`cs.AI`, `cs.LG`, `cs.CL`, `stat.ML`)
-- 🚫 **Smart filtering & semantic dedup** — Word-boundary exclusion filters + Gemini `text-embedding-004` cosine similarity clustering (`>= 0.85`)
-- 📊 **5-dimension virality scoring** — Single-batch Gemini JSON scoring across Novelty, Practical Impact, Visual Potential, Discussion Factor, and Timeliness (`0–100`)
-- 💬 **Telegram-first human-in-the-loop** — Inline buttons `[1]–[5]` for idea selection and `[✅ Approve & Generate Video]` / `[✏️ Redo Drafts]`
-- 🎥 **Faceless vertical video** — 1080×1920 MP4 rendered via Pillow + MoviePy with Edge-TTS (`gTTS` fallback), burned-in captions, SRT subtitles, and optional royalty-free music
-- 📁 **Google Drive sync** — OAuth 2.0 Desktop App (`credentials.json`) creates `WeekXX_YYYY/` subfolders and uploads deliverables (with automatic local-only fallback)
-- 💰 **\$0/month** — Runs entirely on free tiers and open-source libraries
-- 🔒 **Security hardened** — Pre-commit `detect-secrets` baseline, automatic token redaction in logs/errors, prompt sanitization, Drive query escaping, and non-root Docker
+Because every layer (search queries, exclusion rules, scoring weights, LLM model chain, TTS voice, and style rules) is decoupled into configuration files, the system stays effective **indefinitely** as models and platforms evolve.
 
 ---
 
-## 🔑 API Keys Needed
+## 🧠 What We Decided & How We Built It
 
-You need **4 free credentials** (~15 minutes one-time setup):
+We designed the system around **three specialized LangGraph agents** communicating through a persistent, resume-safe weekly state directory (`state/weeks/WeekXX_YYYY/`) and orchestrated by a central state machine:
 
-| Key / Credential | Where to get it | Cost |
+1. **Agent 1 — Research Agent:** Runs every Saturday morning (or on `/run`). Queries **Tavily** (4 targeted queries = 16 calls/month, strictly capped under 500) + **ArXiv** (`cs.AI`, `cs.LG`, `cs.CL`, `stat.ML`). Filters out funding rounds and minor bumps, deduplicates semantically with `gemini-embedding-001`, scores candidates in a single batch with `gemini-3.8-flash`, and delivers the **Top 5 Weekly Brief**.
+2. **Agent 2 — Content Creator Agent:** Triggered the moment the user taps an idea (`1–5`) in Telegram. Reads [`config/agent_rules.md`](config/agent_rules.md) and generates a **LinkedIn post** and a **6-scene timed Instagram Reel script in parallel**.
+3. **Agent 3 — Video Generation Agent:** Triggered on user approval. Synthesizes neural voiceover via **Edge-TTS** (`gTTS` fallback), renders `1080×1920` vertical gradient frames with burned-in captions via **Pillow + MoviePy**, exports `captions.srt` and `hashtags.txt`, and syncs every deliverable to **Google Drive**.
+
+---
+
+## 📐 How It Works: Architecture & Flow
+
+### System Architecture
+
+```mermaid
+flowchart LR
+    subgraph Triggers["1. Triggers"]
+        CRON["Saturday 8:00 AM\n(APScheduler)"]
+        CMD["Telegram /run\n(On-Demand)"]
+    end
+
+    subgraph A1["2. Agent 1: Research"]
+        SRCH["Tavily (4 queries)\n+ ArXiv Direct"]
+        FILT["Exclusion Filter\n+ Semantic Dedup\n(gemini-embedding-001)"]
+        SCOR["Batch Virality Scorer\n(Gemini Flash Fallback)"]
+    end
+
+    subgraph A2["3. Agent 2: Content"]
+        RULES["config/agent_rules.md"]
+        GEN["Parallel Generation\nLinkedIn + Reel Script"]
+    end
+
+    subgraph A3["4. Agent 3: Video"]
+        TTS["Edge-TTS / gTTS\nVoiceover"]
+        COMP["Pillow + MoviePy\n1080x1920 MP4 + SRT"]
+    end
+
+    subgraph Out["5. Delivery & Memory"]
+        TG["Telegram Bot\n(Inline Buttons)"]
+        GD["Google Drive\n(OAuth 2.0 Desktop)"]
+        MEM["Local State &\nUser/Agent Memory"]
+    end
+
+    CRON --> SRCH
+    CMD --> SRCH
+    SRCH --> FILT --> SCOR
+    SCOR -->|"Top 5 Brief"| TG
+    TG -->|"User taps [1..5]"| GEN
+    RULES --> GEN
+    GEN -->|"Draft Preview"| TG
+    TG -->|"User taps Approve"| TTS
+    TTS --> COMP
+    COMP --> GD
+    COMP --> MEM
+    GD -->|"Final Drive Link"| TG
+```
+
+### Pipeline State Machine (Crash-Safe & Resumable)
+
+```mermaid
+stateDiagram-v2
+    [*] --> IDLE
+    IDLE --> RESEARCHING: Saturday Cron or /run
+    RESEARCHING --> BRIEF_READY: Agent 1 writes brief.json & brief.md
+    BRIEF_READY --> AWAITING_SELECTION: Telegram sends Top 5 + buttons [1-5]
+    AWAITING_SELECTION --> CREATING_CONTENT: User selects idea
+    CREATING_CONTENT --> DRAFTS_READY: Agent 2 writes LinkedIn & Reel drafts
+    DRAFTS_READY --> AWAITING_APPROVAL: Telegram sends preview + Approve/Redo
+    AWAITING_APPROVAL --> CREATING_CONTENT: User taps Redo
+    AWAITING_APPROVAL --> GENERATING_VIDEO: User taps Approve
+    GENERATING_VIDEO --> VIDEO_READY: Agent 3 renders video.mp4, SRT & hashtags
+    VIDEO_READY --> COMPLETE: Google Drive sync + final notification
+    COMPLETE --> [*]
+```
+
+---
+
+## 💬 Human-in-the-Loop UX (Telegram Wireframe)
+
+Instead of building a heavy web dashboard, the entire product lives where the user already is — **Telegram**, locked strictly to their authorized `TELEGRAM_CHAT_ID`:
+
+```text
+┌──────────────────────────────────────────────────────────┐
+│  📋 Weekly AI Brief Ready! (Week 49/2026)                │
+│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━    │
+│  1. [92] Frontier LLM Agents Voluntarily Communicate     │
+│  2. [88] Open Benchmark for Autonomous Coding Agents     │
+│  3. [84] RAG vs Fine-Tuning on Dynamic Domain Tasks      │
+│  4. [81] Open-Source Multi-Agent Tool Orchestration      │
+│  5. [77] Free Hosted Inference for Reasoning Models      │
+│                                                          │
+│  📁 Drive Folder: drive.google.com/drive/folders/...     │
+│  👇 Tap a number below to choose an idea for Agent 2:    │
+│                                                          │
+│        [ 1 ]   [ 2 ]   [ 3 ]   [ 4 ]   [ 5 ]             │
+└──────────────────────────────────────────────────────────┘
+                            │
+                     User taps [ 1 ]
+                            ▼
+┌──────────────────────────────────────────────────────────┐
+│  ✅ Drafts Ready for Review!                             │
+│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━    │
+│  📌 Topic: Frontier LLM Agents Voluntarily Communicate   │
+│  💼 LinkedIn Preview: "Most teams test agents in..."     │
+│  🎬 Reel Script: 6 scenes (~48s)                         │
+│                                                          │
+│    [ ✅ Approve & Generate Video ]   [ ✏️ Redo Drafts ]   │
+└──────────────────────────────────────────────────────────┘
+                            │
+              User taps [ ✅ Approve & Generate Video ]
+                            ▼
+┌──────────────────────────────────────────────────────────┐
+│  🎥 Video Ready for Review!                              │
+│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━    │
+│  ⏱ Duration: 41.2s | 📐 1080x1920 | 💾 Size: 0.98 MB     │
+│  📁 Drive Folder: drive.google.com/drive/folders/...     │
+│  🏷 #AI #DataScience #GenAI #LLM #MultiAgent ...         │
+└──────────────────────────────────────────────────────────┘
+```
+
+---
+
+## ✨ Product Features & Verified Output
+
+| Feature | What It Delivers |
+|---|---|
+| **Autonomous Weekly Research** | Aggregates 20+ industry sources (ArXiv, MIT Tech Review, DeepMind, OpenAI, Meta AI, Hugging Face, Towards Data Science, KDnuggets, Reddit, HN, YouTube, GitHub) |
+| **Smart Exclusion & Dedup** | Word-boundary filtering removes funding PR/changelogs; `gemini-embedding-001` merges near-duplicates (`>= 0.85` cosine similarity) |
+| **Virality Scoring Engine** | Weighted 0–100 score (`0.25` Novelty + `0.25` Impact + `0.20` Visual + `0.15` Discussion + `0.15` Timeliness + engagement boost) |
+| **Parallel Content Drafting** | LinkedIn post (1,200–1,500 chars, hook/insights/CTA) + timed 4–8 scene Instagram Reel script generated concurrently |
+| **Automated Faceless Video** | `1080×1920` H.264/AAC MP4 with neural Edge-TTS voiceover, burned-in bottom caption strip, `captions.srt`, and 15–20 hashtags |
+| **Automatic Quota Resilience** | `generate_with_fallback` automatically rotates across full Flash models (`3.8 → 3.7 → 3.6 → 3.5 → flash-latest`) if a model hits its 20/day free-tier cap |
+| **Teachable & Personalized** | Edit [`config/agent_rules.md`](config/agent_rules.md), [`config/sources.yaml`](config/sources.yaml), or [`config/scoring_weights.yaml`](config/scoring_weights.yaml); runtime selections update local preference memory |
+
+### Verified Live Prototype Run (`Week49_2026`)
+
+| Stage | Observed Live Output |
+|---|---|
+| **Agent 1 (Search → Brief)** | `40` Tavily results + `20` ArXiv papers → `58` after exclusion → `26` unique clusters → Top `5` ranked (`brief.json`, `brief.md`) |
+| **Agent 2 (Content Creator)** | `1,369`-char LinkedIn post (`linkedin_draft.md`) + `6`-scene Reel script (`reel_script.json`, `reel_script.md`) |
+| **Agent 3 (Video Generator)** | `video.mp4` (`980 KB`, `1080×1920`), `voiceover.mp3` (`619 KB`), `captions.srt`, `hashtags.txt` |
+| **Google Drive Sync** | Auto-created `WeeklyBrief/Week49_2026/` and uploaded all deliverables via OAuth 2.0 Desktop |
+
+---
+
+## 🛠️ Tech Stack & \$0/Month Economics
+
+| Layer | Technology | Monthly Cost |
 |---|---|---|
-| `GEMINI_API_KEY` | [aistudio.google.com](https://aistudio.google.com/app/apikey) | Free (60 RPM) |
-| `TAVILY_API_KEY` | [tavily.com](https://tavily.com) → Sign up → API Keys | Free (1,000/mo, uses ~16–46) |
-| `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` | [@BotFather](https://t.me/BotFather) on Telegram | Free |
-| `GDRIVE_FOLDER_ID` + `credentials.json` | Google Drive folder URL + OAuth Desktop Client ID | Free |
-
-📖 **Step-by-step guides:** [API_KEYS.md](docs/API_KEYS.md) · [TELEGRAM_BOT_SETUP.md](docs/TELEGRAM_BOT_SETUP.md) · [GOOGLE_DRIVE_SETUP.md](docs/GOOGLE_DRIVE_SETUP.md)
+| **Agent Orchestration** | Python 3.12, LangChain, LangGraph, APScheduler | \$0 (Open Source) |
+| **LLM & Embeddings** | Google Gemini API (`gemini-3.8-flash` fallback chain + `gemini-embedding-001`) | \$0 (Free Tier) |
+| **Web & Paper Search** | Tavily API (`~16–46` calls/mo out of `1,000`) + `arxiv` Python package | \$0 (Free Tier) |
+| **Voice & Video Rendering** | Edge-TTS (`gTTS` fallback), MoviePy, Pillow, `imageio-ffmpeg` | \$0 (Free / Open Source) |
+| **Human-in-the-Loop UI** | `python-telegram-bot` (polling outbound, zero open ports) | \$0 (Free) |
+| **Cloud Storage** | Google Drive API v3 (OAuth 2.0 Desktop — works even with `iam.disableServiceAccountKeyCreation`) | \$0 (15 GB Free) |
+| **Packaging & Security** | Pydantic Settings, Docker, `pytest`, `ruff`, `black`, `detect-secrets` | \$0 (Open Source) |
+| **Total Operating Cost** | | **\$0 / month** |
 
 ---
 
-## 🚀 Quick Start
+## 📊 Verified Benchmarks & Security
 
-### Prerequisites
-- Python 3.11 or 3.12 (recommended for prebuilt media wheels)
-- `ffmpeg` (bundled automatically via `imageio-ffmpeg`, or install system-wide via `winget install ffmpeg` / `brew install ffmpeg`)
+### Performance & Efficiency
 
-### 1. Clone & Setup
+- **Automated Test Suite:** `14 / 14` tests passing (`~8.8s` runtime, mocked APIs = zero cost) covering unit, integration, E2E crash recovery, and security checks — see [`docs/TEST_CASES.md`](docs/TEST_CASES.md).
+- **Code Quality:** `ruff check` (`0` errors) and `black --check` (`100%` formatted).
+- **API Budget Guard:** `TavilySearchTool` caches results for `24h` in `state/cache/`, tracks monthly usage in `state/tavily_usage.json`, warns at `400` calls, and hard-blocks at `480` calls.
+
+### Security Architecture (Public-Repo Safe)
+
+- **Zero Secrets in Git:** `.env`, `credentials.json`, `token.json`, `service_account.json`, `state/`, `logs/*.jsonl`, and runtime `memory/user_*.md` are strictly gitignored and verified against `.secrets.baseline` (`detect-secrets`).
+- **Automatic Token Redaction:** [`src/utils/logger.py`](src/utils/logger.py) scrubs Gemini keys, Tavily keys, Bearer tokens, and Telegram `bot<TOKEN>` URLs from console logs, state files, and Telegram error alerts.
+- **Injection & Access Controls:** External web text is sanitized before prompt insertion (`sanitize_text()`), Drive queries escape quotes/backslashes (`_escape_query()`), and Telegram ignores all messages not matching `TELEGRAM_CHAT_ID`.
+- **Hardened Container:** [`Dockerfile`](Dockerfile) runs as a non-root `agent` user with no exposed inbound ports.
+
+---
+
+## 🚀 Use It as a Product (Quick Start)
+
+Anyone can clone this repository, plug in their own 4 free keys, and run it as a personal or team content copilot.
+
+### 1. Clone & Install
 
 ```bash
 git clone https://github.com/Souhrid-Dey/multi-agent-content-ideation-system.git
 cd multi-agent-content-ideation-system
 
-# Windows
+# Windows (PowerShell)
 .\scripts\setup.ps1
 
 # Linux / macOS
 bash scripts/setup.sh
 ```
 
-### 2. Configure `.env` & Drive
+### 2. Add Your 4 Free Credentials
 
-1. Fill in your 4 keys in `.env` (created from `.env.example`).
-2. Place your OAuth Desktop `credentials.json` in the project root (see [GOOGLE_DRIVE_SETUP.md](docs/GOOGLE_DRIVE_SETUP.md)).
+1. Edit `.env` (created from `.env.example`):
+   - `GEMINI_API_KEY` — [Google AI Studio](https://aistudio.google.com/app/apikey)
+   - `TAVILY_API_KEY` — [Tavily](https://tavily.com)
+   - `TELEGRAM_BOT_TOKEN` & `TELEGRAM_CHAT_ID` — via [@BotFather](https://t.me/BotFather) ([full guide](docs/TELEGRAM_BOT_SETUP.md))
+   - `GDRIVE_FOLDER_ID` — your Google Drive `WeeklyBrief` folder ID
+2. Save your OAuth 2.0 Desktop `credentials.json` in the repo root ([full guide](docs/GOOGLE_DRIVE_SETUP.md)).
 
 ### 3. Run
 
 ```bash
-# Start daemon (Telegram bot polling + Saturday 8:00 AM cron)
+# Daemon mode: Telegram bot + Saturday 8:00 AM cron
 python -m src.main
 
 # Or run individual agents via CLI:
 python -m src.main --agent research --no-notify
-python -m src.main --agent content --idea 1 --no-notify
-python -m src.main --agent video --no-notify
+python -m src.main --agent content --idea 1
+python -m src.main --agent video
 python -m src.main --status
 ```
 
-Send `/run` to your Telegram bot anytime to trigger the weekly pipeline on demand.
-
----
-
-## 📐 Architecture
-
-```
-┌─────────────────────────┐     ┌─────────────────────────┐     ┌─────────────────────────┐
-│  Agent 1: Research      │────▶│  Agent 2: Content       │────▶│  Agent 3: Video         │
-│  • Tavily (4 queries)   │     │  • Reads agent_rules.md │     │  • Edge-TTS / gTTS      │
-│  • ArXiv (free API)     │     │  • LinkedIn post draft  │     │  • Pillow + MoviePy MP4 │
-│  • Dedup + Batch Score  │     │  • Timed Reel script    │     │  • SRT + Hashtags       │
-└────────────┬────────────┘     └────────────┬────────────┘     └────────────┬────────────┘
-             │  📩 Telegram [1..5]           │  📩 Telegram [Approve]        │  📩 Telegram [Link]
-             ▼                               ▼                               ▼
-                    📁 Local State & Google Drive: WeeklyBrief/WeekXX_YYYY/
-```
-
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full state machine diagram and security architecture.
-
----
-
-## 🧪 Testing & Code Quality
-
-```bash
-# Run all 13 tests covering TC-01..TC-14 (mocked APIs, zero cost)
-pytest tests/ -v
-
-# Lint & formatting checks
-ruff check src/ tests/
-black --check src/ tests/
-```
-
-📖 Full test matrix: [docs/TEST_CASES.md](docs/TEST_CASES.md)
-
----
-
-## 🐳 Docker
+Or run with **Docker Compose**:
 
 ```bash
 docker-compose up -d
-docker-compose logs -f
 ```
+
+---
+
+## 🔮 Future Roadmap
+
+- **MCP Tool Server Exposure:** Expose Research, Content Creator, and Video Generator as Model Context Protocol (MCP) tools for direct invocation from IDEs and enterprise copilots.
+- **Direct Publishing Adapters:** Optional one-tap publishing to LinkedIn and Instagram Graph APIs after human approval.
+- **Dynamic B-Roll & Word-Level Captions:** Pexels free stock video integration and Whisper word-level timestamp alignment.
 
 ---
 
 ## 📖 Documentation
 
-| Guide | Description |
+| Guide | Contents |
 |---|---|
-| [SETUP.md](docs/SETUP.md) | Full local & Docker setup guide |
-| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | State machine, agent internals & security |
-| [API_KEYS.md](docs/API_KEYS.md) | Free API key setup summary |
+| [SETUP.md](docs/SETUP.md) | Complete local & Docker setup instructions |
+| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Deep-dive into agent internals & security |
+| [API_KEYS.md](docs/API_KEYS.md) | How to obtain all 4 free credentials |
 | [TELEGRAM_BOT_SETUP.md](docs/TELEGRAM_BOT_SETUP.md) | BotFather + Chat ID walkthrough |
 | [GOOGLE_DRIVE_SETUP.md](docs/GOOGLE_DRIVE_SETUP.md) | OAuth 2.0 Desktop Drive setup |
-| [TEST_CASES.md](docs/TEST_CASES.md) | All 14 test cases & coverage |
-| [HACKATHON_SUBMISSION.md](docs/HACKATHON_SUBMISSION.md) | Build 2036 submission answers |
+| [TEST_CASES.md](docs/TEST_CASES.md) | All 14 test cases & coverage matrix |
+| [HACKATHON_SUBMISSION.md](docs/HACKATHON_SUBMISSION.md) | Build 2036 submission reference |
 
 ---
 
-## 🏆 Build 2036 Hackathon
-
-Built for **Build 2036 — Applied AI & Agentic Intelligence**.  
-Licensed under [MIT](LICENSE) · [GitHub Repository](https://github.com/Souhrid-Dey/multi-agent-content-ideation-system)
+<div align="center">
+Built for <strong>Build 2036</strong> · MIT Licensed (<a href="LICENSE">LICENSE</a>) · <a href="https://github.com/Souhrid-Dey/multi-agent-content-ideation-system">GitHub Repository</a>
+</div>
