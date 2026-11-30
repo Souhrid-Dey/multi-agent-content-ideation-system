@@ -94,3 +94,18 @@ Phase 3 — Build Agent 3 (Video Generation Agent)
 Phase 4 — Build Orchestrator, Telegram Bot, Google Drive Uploader & Scheduler
 
 ---
+
+## 2026-11-30 — Phase 4: Orchestrator, Telegram Bot, Drive & Scheduler
+
+**Status:** ✅ Complete
+
+### What was done:
+- Built `src/tools/drive_uploader.py` for Google Drive API v3 uploads to `WeekXX_YYYY/` subfolders with graceful local-only fallback
+- Built `src/tools/telegram_bot.py` with `/run`, `/research`, `/status`, `/help` commands, inline buttons for idea selection & video approval, and strict `TELEGRAM_CHAT_ID` authorization
+- Built `src/orchestrator.py` with full state machine (`IDLE` → `COMPLETE`), resume-safe persistence (`state/current_week.json`), and runtime updates to `memory/user_log.md` and `memory/agent_learnings.md`
+- Built `src/main.py` with APScheduler Saturday morning cron + Telegram polling daemon + CLI flags
+
+### Next step:
+Phase 5 — Write 14 test cases, complete documentation, and finalize README
+
+---
