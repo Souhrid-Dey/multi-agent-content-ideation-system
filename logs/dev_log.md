@@ -66,3 +66,17 @@ Phase 1 — Build Agent 1 (Research Agent)
 Phase 2 — Build Agent 2 (Content Creator Agent)
 
 ---
+
+## 2026-11-30 — Phase 2: Agent 2 (Content Creator Agent)
+
+**Status:** ✅ Complete
+
+### What was done:
+- Built `src/agents/content_creator_agent.py` using LangGraph `StateGraph` (`load_idea -> generate_linkedin -> generate_reel -> save_drafts`)
+- LinkedIn generator produces scroll-stopping hook, structured insights, CTA, and hashtags (`linkedin_draft.md`)
+- Instagram Reel script generator produces 4–8 timed scenes with narration, visual descriptions, and text overlays (`reel_script.json` & `reel_script.md`)
+
+### Next step:
+Phase 3 — Build Agent 3 (Video Generation Agent)
+
+---
