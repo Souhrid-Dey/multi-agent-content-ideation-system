@@ -80,3 +80,17 @@ Phase 2 — Build Agent 2 (Content Creator Agent)
 Phase 3 — Build Agent 3 (Video Generation Agent)
 
 ---
+
+## 2026-11-30 — Phase 3: Agent 3 (Video Generation Agent)
+
+**Status:** ✅ Complete
+
+### What was done:
+- Built `src/tools/tts.py` using Edge-TTS (`en-US-AriaNeural` default) with automatic `gTTS` fallback
+- Built `src/tools/video_composer.py` using Pillow + MoviePy to render 1080×1920 vertical gradient frames, bold headlines, bottom caption strip, SRT subtitles, and optional royalty-free background music
+- Built `src/agents/video_generator_agent.py` using LangGraph `StateGraph` (`load_script -> generate_tts -> compose_video -> generate_hashtags -> save_outputs`)
+
+### Next step:
+Phase 4 — Build Orchestrator, Telegram Bot, Google Drive Uploader & Scheduler
+
+---
