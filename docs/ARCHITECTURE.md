@@ -33,7 +33,7 @@ stateDiagram-v2
 - **Search:** 4 optimized Tavily queries + 1 free ArXiv API query (`cs.AI`, `cs.LG`, `cs.CL`, `stat.ML`).
 - **Budget Guard:** `TavilySearchTool` tracks monthly usage in `state/tavily_usage.json`, warns at 400, blocks at 480, and caches results for 24 hours in `state/cache/`.
 - **Filtering:** `ExclusionFilter` removes funding rounds, acquisitions, minor version bumps, job postings, and items older than 7 days.
-- **Deduplication:** `SemanticDeduplicator` embeds title+summary via Gemini `text-embedding-004` in a single batch and merges clusters with cosine similarity >= `0.85`.
+- **Deduplication:** `SemanticDeduplicator` embeds title+summary via Gemini `gemini-embedding-001` in a single batch and merges clusters with cosine similarity >= `0.85`.
 - **Scoring:** `ViralityScorer` evaluates all candidates in a single Gemini structured JSON call across 5 dimensions (Novelty, Practical Impact, Visual Potential, Discussion Factor, Timeliness) and ranks the top 5.
 
 ### Agent 2: Content Creator Agent (`src/agents/content_creator_agent.py`)

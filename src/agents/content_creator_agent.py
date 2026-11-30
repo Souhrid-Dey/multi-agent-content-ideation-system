@@ -64,12 +64,12 @@ class ContentCreatorAgent(BaseAgent):
     def __init__(
         self,
         api_key: str | None = None,
-        model_name: str = "gemini-2.0-flash",
+        model_name: str | None = None,
         rules_path: Path | str = "config/agent_rules.md",
     ):
         super().__init__(name="content_creator")
         self.api_key = api_key or settings.gemini_api_key
-        self.model_name = model_name
+        self.model_name = model_name or settings.gemini_model
         self.rules_path = Path(rules_path)
         self.graph = self._build_graph()
 

@@ -106,7 +106,7 @@ class SemanticDeduplicator:
         cfg = self._load_config(Path(sources_config_path))
         dedup_cfg = cfg.get("deduplication", {})
         self.threshold: float = float(dedup_cfg.get("similarity_threshold", 0.85))
-        self.embedding_model: str = dedup_cfg.get("embedding_model", "models/text-embedding-004")
+        self.embedding_model: str = dedup_cfg.get("embedding_model", "models/gemini-embedding-001")
         self.api_key = api_key or settings.gemini_api_key
 
     @staticmethod

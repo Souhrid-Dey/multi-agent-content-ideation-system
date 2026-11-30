@@ -116,4 +116,4 @@ exclusions:
 # --- Deduplication Settings ---
 deduplication:
   similarity_threshold: 0.85   # Cosine similarity above this → merge stories
-  embedding_model: "models/text-embedding-004"  # Gemini embedding model (free)
+  embedding_model: "models/gemini-embedding-001"  # Gemini embedding model (free)

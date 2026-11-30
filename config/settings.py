@@ -19,6 +19,7 @@ class Settings(BaseSettings):
 
     # ---- Required API Keys ----
     gemini_api_key: str = Field(..., description="Google Gemini API key")
+    gemini_model: str = Field(default="gemini-3.8-flash", description="Gemini model for generation")
     tavily_api_key: str = Field(..., description="Tavily search API key")
     telegram_bot_token: str = Field(..., description="Telegram bot token from BotFather")
     telegram_chat_id: str = Field(..., description="Your Telegram chat ID")
@@ -41,13 +42,22 @@ class Settings(BaseSettings):
     # ---- Logging ----
     log_level: str = Field(default="INFO")
 
-    @field_validator("gemini_api_key", "tavily_api_key", "telegram_bot_token",
-                     "telegram_chat_id", "gdrive_folder_id")
+    @field_validator(
+        "gemini_api_key",
+        "tavily_api_key",
+        "telegram_bot_token",
+        "telegram_chat_id",
+        "gdrive_folder_id",
+    )
     @classmethod
     def must_not_be_placeholder(cls, v: str, info) -> str:
-        placeholders = {"your_gemini_api_key_here", "your_tavily_api_key_here",
-                        "your_telegram_bot_token_here", "your_telegram_chat_id_here",
-                        "your_google_drive_folder_id_here"}
+        placeholders = {
+            "your_gemini_api_key_here",
+            "your_tavily_api_key_here",
+            "your_telegram_bot_token_here",
+            "your_telegram_chat_id_here",
+            "your_google_drive_folder_id_here",
+        }
         if v in placeholders or v.startswith("your_"):
             raise ValueError(
                 f"{info.field_name} is still set to the placeholder value. "

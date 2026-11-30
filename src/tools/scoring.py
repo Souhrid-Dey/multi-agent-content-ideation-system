@@ -38,10 +38,10 @@ class ViralityScorer:
         self,
         api_key: str | None = None,
         weights_config_path: Path | str = "config/scoring_weights.yaml",
-        model_name: str = "gemini-2.0-flash",
+        model_name: str | None = None,
     ):
         self.api_key = api_key or settings.gemini_api_key
-        self.model_name = model_name
+        self.model_name = model_name or settings.gemini_model
         cfg = self._load_config(Path(weights_config_path)).get("scoring", {})
         self.weights: dict[str, float] = cfg.get(
             "weights",
