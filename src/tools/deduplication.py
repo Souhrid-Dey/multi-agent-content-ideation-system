@@ -6,6 +6,7 @@ Filtering and Semantic Deduplication tools for Agent 1 (Research Agent).
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any
 
@@ -60,7 +61,11 @@ class ExclusionFilter:
 
         text = f"{result.title} {result.summary}".lower()
         for kw in self.blocked_keywords:
-            if kw in text:
+            if kw.endswith("$"):
+                matched = kw in text
+            else:
+                matched = re.search(rf"\b{re.escape(kw)}\b", text) is not None
+            if matched:
                 return True, f"blocked_keyword:{kw}"
 
         if result.published_date is not None and not is_within_last_7_days(result.published_date):
