@@ -14,9 +14,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, TypedDict
 
-import google.generativeai as genai
 from langgraph.graph import END, StateGraph
-from tenacity import retry, stop_after_attempt, wait_exponential
 
 from config.settings import settings
 from src.agents.base_agent import BaseAgent
@@ -24,6 +22,7 @@ from src.models.content import LinkedInPost, ReelScript, Scene
 from src.models.idea import ScoredIdea
 from src.prompts.all_prompts import INSTAGRAM_REEL_PROMPT, LINKEDIN_POST_PROMPT
 from src.tools.scoring import sanitize_text
+from src.utils.gemini_client import generate_with_fallback
 
 
 class ContentState(TypedDict, total=False):
@@ -98,22 +97,23 @@ class ContentCreatorAgent(BaseAgent):
 
         return workflow.compile()
 
-    @retry(stop=stop_after_attempt(3), wait=wait_exponential(min=2, max=10), reraise=True)
     def _generate_text(self, prompt: str) -> str:
-        genai.configure(api_key=self.api_key)
-        model = genai.GenerativeModel(model_name=self.model_name)
-        response = model.generate_content(prompt, request_options={"timeout": 90})
-        return response.text.strip()
-
-    @retry(stop=stop_after_attempt(3), wait=wait_exponential(min=2, max=10), reraise=True)
-    def _generate_json(self, prompt: str) -> dict[str, Any]:
-        genai.configure(api_key=self.api_key)
-        model = genai.GenerativeModel(
-            model_name=self.model_name,
-            generation_config={"response_mime_type": "application/json"},
+        return generate_with_fallback(
+            api_key=self.api_key,
+            primary_model=self.model_name,
+            prompt=prompt,
+            json_mode=False,
+            timeout=90,
         )
-        response = model.generate_content(prompt, request_options={"timeout": 90})
-        text = response.text.strip()
+
+    def _generate_json(self, prompt: str) -> dict[str, Any]:
+        text = generate_with_fallback(
+            api_key=self.api_key,
+            primary_model=self.model_name,
+            prompt=prompt,
+            json_mode=True,
+            timeout=90,
+        )
         if text.startswith("```"):
             text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text, flags=re.S)
         return json.loads(text)

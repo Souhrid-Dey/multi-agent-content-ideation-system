@@ -11,9 +11,7 @@ import re
 from pathlib import Path
 from typing import Any, TypedDict
 
-import google.generativeai as genai
 from langgraph.graph import END, StateGraph
-from tenacity import retry, stop_after_attempt, wait_exponential
 
 from config.settings import settings
 from src.agents.base_agent import BaseAgent
@@ -24,6 +22,7 @@ from src.prompts.all_prompts import HASHTAG_GENERATION_PROMPT
 from src.tools.scoring import sanitize_text
 from src.tools.tts import TTSTool
 from src.tools.video_composer import VideoComposer
+from src.utils.gemini_client import generate_with_fallback
 
 
 class VideoState(TypedDict, total=False):
@@ -122,20 +121,19 @@ class VideoGeneratorAgent(BaseAgent):
         )
         return {"duration_seconds": duration}
 
-    @retry(stop=stop_after_attempt(3), wait=wait_exponential(min=2, max=10), reraise=True)
     def _call_gemini_hashtags(self, title: str, category: str, summary: str) -> list[str]:
-        genai.configure(api_key=self.api_key)
-        model = genai.GenerativeModel(
-            model_name=self.model_name,
-            generation_config={"response_mime_type": "application/json"},
-        )
         prompt = HASHTAG_GENERATION_PROMPT.format(
             title=sanitize_text(title, 200),
             category=sanitize_text(category, 50),
             summary=sanitize_text(summary, 400),
         )
-        resp = model.generate_content(prompt, request_options={"timeout": 60})
-        text = resp.text.strip()
+        text = generate_with_fallback(
+            api_key=self.api_key,
+            primary_model=self.model_name,
+            prompt=prompt,
+            json_mode=True,
+            timeout=60,
+        )
         if text.startswith("```"):
             text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text, flags=re.S)
         tags = json.loads(text)
@@ -198,7 +196,7 @@ class VideoGeneratorAgent(BaseAgent):
     ) -> VideoOutput:
         """Execute Agent 3 to generate the vertical captioned video."""
         self.update_pipeline_state(stage="GENERATING_VIDEO")
-        initial: VideoState = {}
+        initial: VideoState = {"error": None}
         if reel_script is not None:
             initial["reel_script"] = reel_script
         if idea is not None:
