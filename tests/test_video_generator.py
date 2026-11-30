@@ -78,3 +78,8 @@ async def test_video_generation_pipeline(tmp_path, sample_scored_idea):
         assert clip.size == [1080, 1920]
         assert clip.audio is not None
         assert clip.duration >= 3.5
+
+    # Also verify running with no arguments loads reel_script.json from week_folder
+    (agent.week_folder / "reel_script.json").write_text(script.model_dump_json(), encoding="utf-8")
+    video_out_from_disk = await agent.run()
+    assert Path(video_out_from_disk.video_path).exists()

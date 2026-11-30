@@ -11,14 +11,13 @@ import re
 from pathlib import Path
 from typing import Any
 
-import google.generativeai as genai
 import yaml
-from tenacity import retry, stop_after_attempt, wait_exponential
 
 from config.settings import settings
 from src.models.idea import ScoredIdea
 from src.prompts.all_prompts import RESEARCH_SCORING_PROMPT
 from src.tools.deduplication import MergedResult
+from src.utils.gemini_client import generate_with_fallback
 from src.utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -105,18 +104,17 @@ class ViralityScorer:
             return "⚡ Strong Potential"
         return "📌 Solid Pick"
 
-    @retry(stop=stop_after_attempt(3), wait=wait_exponential(min=2, max=10), reraise=True)
     def _call_gemini_batch(self, stories_payload: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        genai.configure(api_key=self.api_key)
-        model = genai.GenerativeModel(
-            model_name=self.model_name,
-            generation_config={"response_mime_type": "application/json"},
-        )
         prompt = RESEARCH_SCORING_PROMPT.format(
             stories_json=json.dumps(stories_payload, indent=2, ensure_ascii=False)
         )
-        response = model.generate_content(prompt, request_options={"timeout": 90})
-        text = response.text.strip()
+        text = generate_with_fallback(
+            api_key=self.api_key,
+            primary_model=self.model_name,
+            prompt=prompt,
+            json_mode=True,
+            timeout=90,
+        )
         # Strip accidental markdown fences if any
         if text.startswith("```"):
             text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text, flags=re.S)
