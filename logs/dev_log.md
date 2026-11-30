@@ -50,3 +50,74 @@ Updated at the completion of each development step.
 Phase 1 — Build Agent 1 (Research Agent)
 
 ---
+
+## 2026-11-30 — Phase 1: Agent 1 (Research Agent)
+
+**Status:** ✅ Complete
+
+### What was done:
+- Built `src/tools/tavily_search.py` with monthly budget tracking (`state/tavily_usage.json`, warn at 400, block at 480) and 24-hour result caching (`state/cache/`)
+- Built `src/tools/arxiv_search.py` for direct free ArXiv queries (`cs.AI`, `cs.LG`, `cs.CL`, `stat.ML`)
+- Built `src/tools/deduplication.py` with `ExclusionFilter` (funding/noise/date) and `SemanticDeduplicator` (Gemini `text-embedding-004` + cosine similarity >= 0.85)
+- Built `src/tools/scoring.py` with `ViralityScorer` (single-batch Gemini JSON scoring + weighted formula + engagement boost)
+- Built `src/agents/research_agent.py` using LangGraph `StateGraph` (`search -> filter -> deduplicate -> score -> generate_brief`) outputting `brief.json` and `brief.md`
+
+### Next step:
+Phase 2 — Build Agent 2 (Content Creator Agent)
+
+---
+
+## 2026-11-30 — Phase 2: Agent 2 (Content Creator Agent)
+
+**Status:** ✅ Complete
+
+### What was done:
+- Built `src/agents/content_creator_agent.py` using LangGraph `StateGraph` (`load_idea -> generate_linkedin -> generate_reel -> save_drafts`)
+- LinkedIn generator produces scroll-stopping hook, structured insights, CTA, and hashtags (`linkedin_draft.md`)
+- Instagram Reel script generator produces 4–8 timed scenes with narration, visual descriptions, and text overlays (`reel_script.json` & `reel_script.md`)
+
+### Next step:
+Phase 3 — Build Agent 3 (Video Generation Agent)
+
+---
+
+## 2026-11-30 — Phase 3: Agent 3 (Video Generation Agent)
+
+**Status:** ✅ Complete
+
+### What was done:
+- Built `src/tools/tts.py` using Edge-TTS (`en-US-AriaNeural` default) with automatic `gTTS` fallback
+- Built `src/tools/video_composer.py` using Pillow + MoviePy to render 1080×1920 vertical gradient frames, bold headlines, bottom caption strip, SRT subtitles, and optional royalty-free background music
+- Built `src/agents/video_generator_agent.py` using LangGraph `StateGraph` (`load_script -> generate_tts -> compose_video -> generate_hashtags -> save_outputs`)
+
+### Next step:
+Phase 4 — Build Orchestrator, Telegram Bot, Google Drive Uploader & Scheduler
+
+---
+
+## 2026-11-30 — Phase 4: Orchestrator, Telegram Bot, Drive & Scheduler
+
+**Status:** ✅ Complete
+
+### What was done:
+- Built `src/tools/drive_uploader.py` for Google Drive API v3 uploads to `WeekXX_YYYY/` subfolders with graceful local-only fallback
+- Built `src/tools/telegram_bot.py` with `/run`, `/research`, `/status`, `/help` commands, inline buttons for idea selection & video approval, and strict `TELEGRAM_CHAT_ID` authorization
+- Built `src/orchestrator.py` with full state machine (`IDLE` → `COMPLETE`), resume-safe persistence (`state/current_week.json`), and runtime updates to `memory/user_log.md` and `memory/agent_learnings.md`
+- Built `src/main.py` with APScheduler Saturday morning cron + Telegram polling daemon + CLI flags
+
+### Next step:
+Phase 5 — Write 14 test cases, complete documentation, and finalize README
+
+---
+
+## 2026-11-30 — Phase 5: Testing, Documentation & Release v1.0.0
+
+**Status:** ✅ Complete
+
+### What was done:
+- Implemented all 14 test cases across `tests/` (`test_research_agent.py`, `test_deduplication.py`, `test_scoring.py`, `test_content_creator.py`, `test_video_generator.py`, `test_orchestrator.py`)
+- Added `docs/SETUP.md`, `docs/ARCHITECTURE.md`, and `docs/HACKATHON_SUBMISSION.md`
+- Updated `docs/TEST_CASES.md` with exact test mappings
+- Merged `dev` → `main` and tagged `v1.0.0`
+
+---
