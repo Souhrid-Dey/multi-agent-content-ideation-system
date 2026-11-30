@@ -70,6 +70,9 @@ class Orchestrator:
 
     def _set_status(self, stage: str, **kwargs) -> None:
         current = self.get_status()
+        if stage != "ERROR":
+            current.pop("error", None)
+            current.pop("failed_stage", None)
         current.update(
             {
                 "stage": stage,
