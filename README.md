@@ -11,14 +11,14 @@
 [![Gemini](https://img.shields.io/badge/Reasoning-Gemini%20Flash-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://aistudio.google.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=for-the-badge)](LICENSE)
 [![Tests](https://img.shields.io/badge/Tests-14%20Passing-22C55E?style=for-the-badge)](docs/TEST_CASES.md)
-[![YouTube Demo](https://img.shields.io/badge/Demo%20Video-YouTube%20(Link%20Pending)-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://github.com/Souhrid-Dey/multi-agent-content-ideation-system#demo-video)
+[![YouTube Demo](https://img.shields.io/badge/Demo%20Video-Watch%20on%20YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=w0Wk79HunO4)
 [![Presentation](https://img.shields.io/badge/Slides-Presentation%20Deck-D24726?style=for-the-badge&logo=microsoftpowerpoint&logoColor=white)](docs/slides.pptx)
 
 <h3>Autonomous Multi-Agent Intelligence: From Weekly Web Research to Ready-to-Publish Content &amp; Video in 2 Taps</h3>
 
 *Built for **Build 2036** — turning 8 hours of fragmented weekly AI research, noise filtering, copywriting, and vertical video production into a self-hosted, \$0/month multi-agent product.*
 
-[The Challenge](#-the-challenge--why-we-built-this) · [Infographic](#-visual-overview) · [Architecture &amp; Mind Map](#-how-it-works-architecture--flow) · [Product UX](#-human-in-the-loop-ux-telegram-wireframe) · [Tech &amp; Cost](#-tech-stack--0month-economics) · [Slides](docs/slides.pptx) · [Quick Start](#-use-it-as-a-product-quick-start)
+[The Challenge](#-the-challenge--why-we-built-this) · [Demo Video](#-demo--system-walkthrough) · [Infographic](#-visual-overview) · [Architecture &amp; Mind Map](#-how-it-works-architecture--flow) · [Tech &amp; Cost](#-tech-stack--0month-economics) · [Slides](docs/slides.pptx) · [Quick Start](#-use-it-as-a-product-quick-start)
 
 </div>
 
@@ -55,7 +55,28 @@ Because every layer (search queries, exclusion rules, scoring weights, LLM model
   <img src="assets/Infographic.png" alt="Autonomous Multi-Agent Content System Infographic" width="100%" />
 </div>
 
-> **📊 Presentation &amp; Demo:** Download the full **[Build 2036 Presentation Deck (`docs/slides.pptx`)](docs/slides.pptx)** · **🎥 YouTube Demo Video:** *Placeholder — add your unlisted/public YouTube URL here once uploaded (`https://youtu.be/...`)*
+> **📊 Presentation &amp; Demo:** Download the full **[Build 2036 Presentation Deck (`docs/slides.pptx`)](docs/slides.pptx)** · **🎥 Watch the 3m 40s Walkthrough on [YouTube](https://www.youtube.com/watch?v=w0Wk79HunO4)**
+
+---
+
+## 🎥 Demo & System Walkthrough
+
+<div align="center">
+  <a href="https://www.youtube.com/watch?v=w0Wk79HunO4" title="Click to Watch on YouTube">
+    <img src="assets/demo-preview.gif" alt="Telegram 2-Tap Demo & Live Video Preview" width="85%" />
+  </a>
+</div>
+
+> 💡 *Watch the full HD 1080p developer walkthrough with narration and live code on **[YouTube](https://www.youtube.com/watch?v=w0Wk79HunO4)**.*
+
+[![Autonomous Multi-Agent System Demo](https://img.youtube.com/vi/w0Wk79HunO4/maxresdefault.jpg)](https://www.youtube.com/watch?v=w0Wk79HunO4 "Click to Watch on YouTube")
+
+#### ⏱️ Video Chapters
+- [`0:00`](https://www.youtube.com/watch?v=w0Wk79HunO4&t=0s) — **The Hook & Problem:** Signal-to-noise collapse in AI research
+- [`0:40`](https://www.youtube.com/watch?v=w0Wk79HunO4&t=40s) — **Architecture:** 3-Agent LangGraph workflow & crash-safe state machine
+- [`1:30`](https://www.youtube.com/watch?v=w0Wk79HunO4&t=90s) — **Live Demo:** Telegram 2-tap UX, draft previews & MoviePy synthesis
+- [`2:40`](https://www.youtube.com/watch?v=w0Wk79HunO4&t=160s) — **Engineering Nuances:** Cosine dedup, budget guards & Gemini fallback chains
+- [`3:00`](https://www.youtube.com/watch?v=w0Wk79HunO4&t=180s) — **Economics & Vision:** \$0/mo cost breakdown, 14/14 test suite & MCP roadmap
 
 ---
 
