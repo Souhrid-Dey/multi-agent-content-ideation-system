@@ -109,3 +109,15 @@ Phase 4 — Build Orchestrator, Telegram Bot, Google Drive Uploader & Scheduler
 Phase 5 — Write 14 test cases, complete documentation, and finalize README
 
 ---
+
+## 2026-11-30 — Phase 5: Testing, Documentation & Release v1.0.0
+
+**Status:** ✅ Complete
+
+### What was done:
+- Implemented all 14 test cases across `tests/` (`test_research_agent.py`, `test_deduplication.py`, `test_scoring.py`, `test_content_creator.py`, `test_video_generator.py`, `test_orchestrator.py`)
+- Added `docs/SETUP.md`, `docs/ARCHITECTURE.md`, and `docs/HACKATHON_SUBMISSION.md`
+- Updated `docs/TEST_CASES.md` with exact test mappings
+- Merged `dev` → `main` and tagged `v1.0.0`
+
+---

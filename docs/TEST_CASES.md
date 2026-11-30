@@ -10,24 +10,24 @@ Run with: `make test`
 
 ## Test Results Summary
 
-🚧 **Status: Tests will be populated in Phase 5**
+All 14 test cases are implemented across `tests/` using mocked API responses (zero API cost). Run locally after `make setup` with `make test`.
 
-| ID | Test Case | Type | Status |
+| ID | Test Case | Type | File |
 |---|---|---|---|
-| TC-01 | Tavily returns results for AI query | Unit | 🚧 Pending |
-| TC-02 | ArXiv returns recent papers | Unit | 🚧 Pending |
-| TC-03 | Funding announcements excluded | Unit | 🚧 Pending |
-| TC-04 | Duplicate stories merged | Unit | 🚧 Pending |
-| TC-05 | Scores are valid 0–100 range | Unit | 🚧 Pending |
-| TC-06 | Brief JSON matches schema | Unit | 🚧 Pending |
-| TC-07 | LinkedIn post has required sections | Integration | 🚧 Pending |
-| TC-08 | Reel script has 5–7 scenes | Integration | 🚧 Pending |
-| TC-09 | TTS generates playable audio | Integration | 🚧 Pending |
-| TC-10 | Video is 1080×1920 MP4 | Integration | 🚧 Pending |
-| TC-11 | Tavily budget not exceeded | Unit | 🚧 Pending |
-| TC-12 | Full pipeline completes | E2E | 🚧 Pending |
-| TC-13 | Pipeline resumes after crash | E2E | 🚧 Pending |
-| TC-14 | No secrets in committed files | Security | 🚧 Pending |
+| TC-01 | Tavily returns results for AI query | Unit | `tests/test_research_agent.py::test_tavily_returns_results` |
+| TC-02 | ArXiv returns recent papers | Unit | `tests/test_research_agent.py::test_arxiv_returns_recent_papers` |
+| TC-03 | Funding announcements excluded | Unit | `tests/test_research_agent.py::test_funding_announcements_excluded` |
+| TC-04 | Duplicate stories merged | Unit | `tests/test_deduplication.py::test_duplicate_stories_merged` |
+| TC-05 | Scores are valid 0–100 range | Unit | `tests/test_scoring.py::test_scores_in_valid_range_and_sorted` |
+| TC-06 | Brief JSON matches schema | Integration | `tests/test_research_agent.py::test_research_agent_produces_valid_brief` |
+| TC-07 | LinkedIn post has required sections | Integration | `tests/test_content_creator.py::test_content_creator_linkedin_and_reel` |
+| TC-08 | Reel script has 5–7 scenes | Integration | `tests/test_content_creator.py::test_content_creator_linkedin_and_reel` |
+| TC-09 | TTS generates playable audio | Integration | `tests/test_video_generator.py::test_video_generation_pipeline` |
+| TC-10 | Video is 1080×1920 MP4 | Integration | `tests/test_video_generator.py::test_video_generation_pipeline` |
+| TC-11 | Tavily budget not exceeded | Unit | `tests/test_research_agent.py::test_tavily_budget_guard` |
+| TC-12 | Full pipeline completes | E2E | `tests/test_orchestrator.py::test_full_pipeline_end_to_end` |
+| TC-13 | Pipeline resumes after crash | E2E | `tests/test_orchestrator.py::test_pipeline_resumes_after_crash` |
+| TC-14 | No secrets in committed files | Security | `tests/test_orchestrator.py::test_no_secrets_in_tracked_files` |
 
 ---
 
