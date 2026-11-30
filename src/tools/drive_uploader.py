@@ -1,8 +1,11 @@
 """
-Google Drive Uploader (Google Drive API v3 via Service Account).
-User only needs to share their target Drive folder with the service account email
-and set GDRIVE_FOLDER_ID in .env.
-Gracefully degrades to local-only storage if service_account.json is not present.
+Google Drive Uploader (Google Drive API v3).
+Supports two authentication modes:
+1. OAuth 2.0 Desktop App (`credentials.json` -> `token.json`) — Recommended!
+   Works even when GCP org policy `iam.disableServiceAccountKeyCreation` is enforced.
+2. Service Account (`service_account.json`) — optional fallback.
+
+Gracefully degrades to local-only storage if neither credential file is present.
 """
 
 from __future__ import annotations
@@ -10,7 +13,10 @@ from __future__ import annotations
 import mimetypes
 from pathlib import Path
 
+from google.auth.transport.requests import Request
 from google.oauth2 import service_account
+from google.oauth2.credentials import Credentials
+from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
 
@@ -23,33 +29,65 @@ SCOPES = ["https://www.googleapis.com/auth/drive.file"]
 
 
 class DriveUploader:
-    """Uploads weekly briefs, drafts, and videos to a shared Google Drive folder."""
+    """Uploads weekly briefs, drafts, and videos to a Google Drive folder."""
 
     def __init__(
         self,
         folder_id: str | None = None,
+        credentials_path: Path | str = "credentials.json",
+        token_path: Path | str = "token.json",
         service_account_path: Path | str = "service_account.json",
     ):
         self.folder_id = folder_id or settings.gdrive_folder_id
+        self.credentials_path = Path(credentials_path)
+        self.token_path = Path(token_path)
         self.service_account_path = Path(service_account_path)
         self._service = None
+
+    def _get_oauth_credentials(self) -> Credentials | None:
+        creds: Credentials | None = None
+        if self.token_path.exists():
+            creds = Credentials.from_authorized_user_file(str(self.token_path), SCOPES)
+
+        if creds and creds.valid:
+            return creds
+
+        if creds and creds.expired and creds.refresh_token:
+            creds.refresh(Request())
+            self.token_path.write_text(creds.to_json(), encoding="utf-8")
+            return creds
+
+        if self.credentials_path.exists():
+            flow = InstalledAppFlow.from_client_secrets_file(str(self.credentials_path), SCOPES)
+            creds = flow.run_local_server(port=0)
+            self.token_path.write_text(creds.to_json(), encoding="utf-8")
+            return creds
+
+        return None
 
     def _get_service(self):
         if self._service is not None:
             return self._service
-        if not self.service_account_path.exists():
-            logger.warning(
-                "service_account.json not found — skipping Drive upload (local-only mode)",
-                expected_path=str(self.service_account_path),
-            )
-            return None
 
-        creds = service_account.Credentials.from_service_account_file(
-            str(self.service_account_path),
-            scopes=SCOPES,
+        # 1. Try OAuth 2.0 Desktop App (works with iam.disableServiceAccountKeyCreation)
+        oauth_creds = self._get_oauth_credentials()
+        if oauth_creds is not None:
+            self._service = build("drive", "v3", credentials=oauth_creds, cache_discovery=False)
+            return self._service
+
+        # 2. Fallback to Service Account if provided
+        if self.service_account_path.exists():
+            sa_creds = service_account.Credentials.from_service_account_file(
+                str(self.service_account_path),
+                scopes=SCOPES,
+            )
+            self._service = build("drive", "v3", credentials=sa_creds, cache_discovery=False)
+            return self._service
+
+        logger.warning(
+            "No Google Drive credentials found (credentials.json or service_account.json) — skipping Drive upload (local-only mode)",
         )
-        self._service = build("drive", "v3", credentials=creds, cache_discovery=False)
-        return self._service
+        return None
 
     def test_connection(self) -> bool:
         """Verify Drive API access to the configured parent folder."""

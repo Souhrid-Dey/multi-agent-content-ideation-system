@@ -1,6 +1,6 @@
 # Google Drive Setup Guide
 
-This guide walks you through creating and sharing your Google Drive folder.
+This guide walks you through connecting your Google Drive folder using **OAuth 2.0 Desktop App** (works on all Google accounts, including organizations where `iam.disableServiceAccountKeyCreation` is enforced).
 **Time required: ~5 minutes.**
 
 ---
@@ -22,65 +22,46 @@ This guide walks you through creating and sharing your Google Drive folder.
    ```
    https://drive.google.com/drive/folders/1ABC2DEF3GHI4JKL5MNO6PQR
    ```
-3. The part after `/folders/` is your **Folder ID**: `1ABC2DEF3GHI4JKL5MNO6PQR`
-
----
-
-## Step 3: Enable Google Drive API & Create Service Account
-
-The system uploads files using a **service account** (a robot Google account that only has access to your folder).
-
-1. Go to [Google Cloud Console](https://console.cloud.google.com)
-2. Create a new project (or use an existing one) — **free**
-3. Go to **APIs & Services** → **Library**
-4. Search for **Google Drive API** and click **Enable**
-5. Go to **APIs & Services** → **Credentials**
-6. Click **+ Create Credentials** → **Service Account**
-7. Give it a name (e.g., `content-ideation-uploader`)
-8. Click **Done** (skip optional steps)
-9. Click on the service account you just created
-10. Go to the **Keys** tab → **Add Key** → **Create new key** → **JSON**
-11. A JSON file downloads — this is your service account key
-
----
-
-## Step 4: Save Service Account Key
-
-1. Rename the downloaded file to `service_account.json`
-2. Place it in the project root directory
-3. Add to your `.env`:
-   ```
+3. Copy the part after `/folders/` (`1ABC2DEF3GHI4JKL5MNO6PQR`) and set it in `.env`:
+   ```env
    GDRIVE_FOLDER_ID=1ABC2DEF3GHI4JKL5MNO6PQR
    ```
 
+---
+
+## Step 3: Enable Google Drive API & Create OAuth Client ID
+
+1. Go to [Google Cloud Console](https://console.cloud.google.com)
+2. Select or create a project (**free**)
+3. Go to **APIs & Services** → **Library** → search **Google Drive API** → **Enable**
+4. Go to **APIs & Services** → **OAuth consent screen**:
+   - Choose **External** (or **Internal** if using your Workspace org)
+   - Fill in App name (e.g., `Content Ideation System`), User support email, and Developer contact email
+   - Save and continue through Scopes
+   - Under **Test users**, add your own Gmail/Google email address
+5. Go to **APIs & Services** → **Credentials**
+6. Click **+ Create Credentials** → **OAuth client ID**
+7. Application type: **Desktop app** → Name: `Content Ideation Desktop` → **Create**
+8. Click **Download JSON**
+
+---
+
+## Step 4: Save Credentials Locally
+
+1. Rename the downloaded JSON file to `credentials.json`
+2. Place it in the project root directory (`multi-agent-content-ideation-system/credentials.json`)
+
 > [!CAUTION]
-> `service_account.json` is listed in `.gitignore` and will never be committed.
-> Never share this file — it has access to upload to your Drive.
+> Both `credentials.json` and the generated `token.json` are listed in `.gitignore` and will never be committed.
 
 ---
 
-## Step 5: Share Your Folder with the Service Account
+## Step 5: Authorize & Verify (One-Time Browser Sign-In)
 
-1. Open the JSON key file and find the `client_email` field — it looks like:
-   ```
-   content-ideation-uploader@your-project.iam.gserviceaccount.com
-   ```
-2. Go back to your `WeeklyBrief` folder in Google Drive
-3. Click **Share** (top right)
-4. Paste the service account email
-5. Set permission to **Editor** (so it can upload files)
-6. Click **Send**
+Run this once — it opens your browser to sign in and saves `token.json` for automatic future runs:
 
----
-
-## Step 6: Verify It Works
-
-```bash
-python -c "
-from src.tools.drive_uploader import DriveUploader
-uploader = DriveUploader()
-print('Drive connected!' if uploader.test_connection() else 'Connection failed')
-"
+```powershell
+.\.venv\Scripts\python.exe -c "from src.tools.drive_uploader import DriveUploader; print('Drive connected!' if DriveUploader().test_connection() else 'Connection failed')"
 ```
 
 ---
@@ -89,7 +70,6 @@ print('Drive connected!' if uploader.test_connection() else 'Connection failed')
 
 | Issue | Solution |
 |---|---|
-| `insufficientPermissions` | Ensure the service account has Editor access to the folder |
-| `fileNotFound` | Check the Folder ID matches the URL exactly |
-| JSON key file error | Re-download the key; ensure it's the full JSON (not just the ID) |
-| Drive API not enabled | Go to Cloud Console → APIs → Enable Google Drive API |
+| `Access blocked: app has not completed verification` | Make sure you added your email under **Test users** on the OAuth consent screen |
+| `fileNotFound` | Check `GDRIVE_FOLDER_ID` in `.env` matches the URL of `WeeklyBrief` |
+| `Drive API has not been used` | Enable **Google Drive API** in Cloud Console → APIs & Services → Library |
