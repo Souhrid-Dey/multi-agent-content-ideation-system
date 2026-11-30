@@ -134,7 +134,7 @@ class VideoGeneratorAgent(BaseAgent):
             category=sanitize_text(category, 50),
             summary=sanitize_text(summary, 400),
         )
-        resp = model.generate_content(prompt)
+        resp = model.generate_content(prompt, request_options={"timeout": 60})
         text = resp.text.strip()
         if text.startswith("```"):
             text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text, flags=re.S)

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import re
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, TypedDict
 
@@ -74,23 +75,25 @@ class ContentCreatorAgent(BaseAgent):
         self.graph = self._build_graph()
 
     def _load_custom_rules(self) -> str:
-        """Load customizable style rules from config/agent_rules.md if available."""
+        """Load Content Creator rules section from config/agent_rules.md if available."""
         if self.rules_path.exists():
-            text = self.rules_path.read_text(encoding="utf-8").strip()
-            return f"\n\nCUSTOM STYLE GUIDELINES:\n{text[:1500]}"
+            text = self.rules_path.read_text(encoding="utf-8")
+            marker = "## Content Creator Agent Rules"
+            if marker in text:
+                section = text.split(marker, 1)[1].split("## Video Generator", 1)[0].strip()
+                return f"\n\nCUSTOM STYLE GUIDELINES:\n{section[:900]}"
+            return f"\n\nCUSTOM STYLE GUIDELINES:\n{text[:900]}"
         return ""
 
     def _build_graph(self):
         workflow = StateGraph(ContentState)
         workflow.add_node("load_idea", self._node_load_idea)
-        workflow.add_node("generate_linkedin", self._node_generate_linkedin)
-        workflow.add_node("generate_reel", self._node_generate_reel)
+        workflow.add_node("generate_content", self._node_generate_content)
         workflow.add_node("save_drafts", self._node_save_drafts)
 
         workflow.set_entry_point("load_idea")
-        workflow.add_edge("load_idea", "generate_linkedin")
-        workflow.add_edge("generate_linkedin", "generate_reel")
-        workflow.add_edge("generate_reel", "save_drafts")
+        workflow.add_edge("load_idea", "generate_content")
+        workflow.add_edge("generate_content", "save_drafts")
         workflow.add_edge("save_drafts", END)
 
         return workflow.compile()
@@ -99,7 +102,7 @@ class ContentCreatorAgent(BaseAgent):
     def _generate_text(self, prompt: str) -> str:
         genai.configure(api_key=self.api_key)
         model = genai.GenerativeModel(model_name=self.model_name)
-        response = model.generate_content(prompt)
+        response = model.generate_content(prompt, request_options={"timeout": 90})
         return response.text.strip()
 
     @retry(stop=stop_after_attempt(3), wait=wait_exponential(min=2, max=10), reraise=True)
@@ -109,7 +112,7 @@ class ContentCreatorAgent(BaseAgent):
             model_name=self.model_name,
             generation_config={"response_mime_type": "application/json"},
         )
-        response = model.generate_content(prompt)
+        response = model.generate_content(prompt, request_options={"timeout": 90})
         text = response.text.strip()
         if text.startswith("```"):
             text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text, flags=re.S)
@@ -125,6 +128,21 @@ class ContentCreatorAgent(BaseAgent):
                 "chosen_idea.json not found in current week folder. Select an idea first."
             )
         return {"idea": ScoredIdea(**data)}
+
+    def _node_generate_content(self, state: ContentState) -> dict[str, Any]:
+        """Generate LinkedIn post and Instagram Reel script in parallel."""
+        idea = state["idea"]
+        self.logger.info(
+            "Generating LinkedIn post & Reel script in parallel", title=idea.title[:60]
+        )
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            f_linkedin = pool.submit(self._node_generate_linkedin, state)
+            f_reel = pool.submit(self._node_generate_reel, state)
+            linkedin_res = f_linkedin.result()
+            reel_res = f_reel.result()
+
+        return {**linkedin_res, **reel_res}
 
     def _node_generate_linkedin(self, state: ContentState) -> dict[str, Any]:
         idea = state["idea"]

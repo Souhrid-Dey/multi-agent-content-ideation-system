@@ -115,7 +115,7 @@ class ViralityScorer:
         prompt = RESEARCH_SCORING_PROMPT.format(
             stories_json=json.dumps(stories_payload, indent=2, ensure_ascii=False)
         )
-        response = model.generate_content(prompt)
+        response = model.generate_content(prompt, request_options={"timeout": 90})
         text = response.text.strip()
         # Strip accidental markdown fences if any
         if text.startswith("```"):
