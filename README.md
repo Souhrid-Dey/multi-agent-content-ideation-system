@@ -69,7 +69,7 @@ Because every layer (search queries, exclusion rules, scoring weights, LLM model
 
 > 💡 *Watch the full HD 1080p developer walkthrough with narration and live code on **[YouTube](https://www.youtube.com/watch?v=w0Wk79HunO4)**.*
 
-[![Autonomous Multi-Agent System Demo](https://img.youtube.com/vi/w0Wk79HunO4/maxresdefault.jpg)](https://www.youtube.com/watch?v=w0Wk79HunO4 "Click to Watch on YouTube")
+[![Autonomous Multi-Agent System Demo](assets/youtube_thumbnail.png)](https://www.youtube.com/watch?v=w0Wk79HunO4 "Click to Watch on YouTube")
 
 #### ⏱️ Video Chapters
 - [`0:00`](https://www.youtube.com/watch?v=w0Wk79HunO4&t=0s) — **The Hook & Problem:** Signal-to-noise collapse in AI research
@@ -97,44 +97,44 @@ We designed the system around **three specialized LangGraph agents** communicati
 ```mermaid
 flowchart LR
     subgraph Triggers["1. Triggers"]
-        CRON["Saturday 8:00 AM\n(APScheduler)"]
-        CMD["Telegram /run\n(On-Demand)"]
+        CRON["Saturday 8:00 AM<br/>APScheduler"]
+        CMD["Telegram /run<br/>On-Demand"]
     end
 
-    subgraph A1["2. Agent 1: Research"]
-        SRCH["Tavily (4 queries)\n+ ArXiv Direct"]
-        FILT["Exclusion Filter\n+ Semantic Dedup\n(gemini-embedding-001)"]
-        SCOR["Batch Virality Scorer\n(Gemini Flash Fallback)"]
+    subgraph A1["2. Agent 1 - Research"]
+        SRCH["Tavily 4 queries<br/>+ ArXiv Direct"]
+        FILT["Exclusion Filter<br/>+ Semantic Dedup"]
+        SCOR["Batch Virality Scorer<br/>Gemini Flash Fallback"]
     end
 
-    subgraph A2["3. Agent 2: Content"]
+    subgraph A2["3. Agent 2 - Content"]
         RULES["config/agent_rules.md"]
-        GEN["Parallel Generation\nLinkedIn + Reel Script"]
+        GEN["Parallel Generation<br/>LinkedIn + Reel Script"]
     end
 
-    subgraph A3["4. Agent 3: Video"]
-        TTS["Edge-TTS / gTTS\nVoiceover"]
-        COMP["Pillow + MoviePy\n1080x1920 MP4 + SRT"]
+    subgraph A3["4. Agent 3 - Video"]
+        TTS["Edge-TTS or gTTS<br/>Voiceover"]
+        COMP["Pillow + MoviePy<br/>1080x1920 MP4 + SRT"]
     end
 
-    subgraph Out["5. Delivery & Memory"]
-        TG["Telegram Bot\n(Inline Buttons)"]
-        GD["Google Drive\n(OAuth 2.0 Desktop)"]
-        MEM["Local State &\nUser/Agent Memory"]
+    subgraph Out["5. Delivery and Memory"]
+        TG["Telegram Bot<br/>Inline Buttons"]
+        GD["Google Drive<br/>OAuth 2.0 Desktop"]
+        MEM["Local State and<br/>User Memory"]
     end
 
     CRON --> SRCH
     CMD --> SRCH
     SRCH --> FILT --> SCOR
-    SCOR -->|"Top 5 Brief"| TG
-    TG -->|"User taps [1..5]"| GEN
+    SCOR -->|Top 5 Brief| TG
+    TG -->|User taps 1-5| GEN
     RULES --> GEN
-    GEN -->|"Draft Preview"| TG
-    TG -->|"User taps Approve"| TTS
+    GEN -->|Draft Preview| TG
+    TG -->|User taps Approve| TTS
     TTS --> COMP
     COMP --> GD
     COMP --> MEM
-    GD -->|"Final Drive Link"| TG
+    GD -->|Final Drive Link| TG
 ```
 
 ### Pipeline State Machine (Crash-Safe & Resumable)
@@ -142,16 +142,16 @@ flowchart LR
 ```mermaid
 stateDiagram-v2
     [*] --> IDLE
-    IDLE --> RESEARCHING: Saturday Cron or /run
-    RESEARCHING --> BRIEF_READY: Agent 1 writes brief.json & brief.md
-    BRIEF_READY --> AWAITING_SELECTION: Telegram sends Top 5 + buttons [1-5]
+    IDLE --> RESEARCHING: Saturday Cron or run command
+    RESEARCHING --> BRIEF_READY: Agent 1 writes brief files
+    BRIEF_READY --> AWAITING_SELECTION: Telegram sends Top 5 buttons
     AWAITING_SELECTION --> CREATING_CONTENT: User selects idea
-    CREATING_CONTENT --> DRAFTS_READY: Agent 2 writes LinkedIn & Reel drafts
-    DRAFTS_READY --> AWAITING_APPROVAL: Telegram sends preview + Approve/Redo
+    CREATING_CONTENT --> DRAFTS_READY: Agent 2 writes LinkedIn and Reel drafts
+    DRAFTS_READY --> AWAITING_APPROVAL: Telegram sends preview
     AWAITING_APPROVAL --> CREATING_CONTENT: User taps Redo
     AWAITING_APPROVAL --> GENERATING_VIDEO: User taps Approve
-    GENERATING_VIDEO --> VIDEO_READY: Agent 3 renders video.mp4, SRT & hashtags
-    VIDEO_READY --> COMPLETE: Google Drive sync + final notification
+    GENERATING_VIDEO --> VIDEO_READY: Agent 3 renders MP4 and SRT
+    VIDEO_READY --> COMPLETE: Google Drive sync and notification
     COMPLETE --> [*]
 ```
 
