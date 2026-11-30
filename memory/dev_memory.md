@@ -7,7 +7,7 @@ Persistent context for development decisions and architectural choices.
 ## Project Identity
 - **Name:** Multi-Agent Content Ideation System
 - **Repo:** https://github.com/Souhrid-Dey/multi-agent-content-ideation-system
-- **Owner:** Souhrid Dey (dsouhrid@gmail.com)
+- **Owner:** Souhrid Dey (https://github.com/Souhrid-Dey)
 - **Hackathon:** Build 2036 — Applied AI & Agentic Intelligence
 
 ## Core Stack (Locked)

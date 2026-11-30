@@ -164,12 +164,17 @@ def test_redact_text_scrubs_secrets():
     from src.utils.logger import redact_text
 
     sample = (
-        "Failed calling https://api.telegram.org/bot123456789:ABCdefGHIjklMNOpqrSTUvwxYZ12345/getMe "
-        "with key AIzaSyDummyKey1234567890123456789012345 and tvly-dev123456789012345678901234"
+        "Failed calling https://api.telegram.org/"
+        + "bot123456789:"
+        + ("A" * 35)
+        + "/getMe with key "
+        + ("AIza" + "0" * 35)
+        + " and "
+        + ("tvly-dev" + "0" * 24)
     )
     scrubbed = redact_text(sample)
-    assert "ABCdef" not in scrubbed
-    assert "AIzaSy" not in scrubbed
+    assert ("A" * 10) not in scrubbed
+    assert "AIza" not in scrubbed
     assert "tvly-dev" not in scrubbed
     assert "[REDACTED]" in scrubbed
 
@@ -181,10 +186,8 @@ def test_setup_logging_and_redaction(capsys):
 
     setup_logging("INFO")
     log = get_logger("test")
-    log.info(
-        "checking token",
-        url="https://api.telegram.org/bot123456789:ABCdefGHIjklMNOpqrSTUvwxYZ12345/getMe",
-    )
+    fake_tg_url = "https://api.telegram.org/bot123456789:" + ("B" * 35) + "/getMe"
+    log.info("checking token", url=fake_tg_url)
     captured = capsys.readouterr().out
-    assert "ABCdef" not in captured
+    assert ("B" * 10) not in captured
     assert "[REDACTED]" in captured

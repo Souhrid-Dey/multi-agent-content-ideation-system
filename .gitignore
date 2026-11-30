@@ -33,9 +33,12 @@ logs/*.jsonl
 logs/agent_runs*
 
 # ============================================================
-# Implementation Plans — Internal planning docs
+# Implementation Plans & Runtime User Memory — Internal / Private
 # ============================================================
 memory/Implementation_Plan*.md
+memory/user_log.md
+memory/user_memory.md
+memory/agent_learnings.md
 
 # ============================================================
 # Python
